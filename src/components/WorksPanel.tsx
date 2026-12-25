@@ -42,14 +42,26 @@ export function WorksPanel({ projects, onSelectProject }: WorksPanelProps) {
             />
           </button>
 
-          <button
-            type="button"
-            onClick={() => onSelectProject(activeProject)}
-            className="mt-3.5 flex cursor-pointer items-center justify-between border-t border-ink/12 pt-3 font-mono text-[11px] text-ink transition-colors hover:text-accent"
-          >
-            <span>Open</span>
-            <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.7]" />
-          </button>
+          <div className="mt-3.5 flex items-center justify-between border-t border-ink/12 pt-3 font-mono text-[11px]">
+            <button
+              type="button"
+              onClick={() => onSelectProject(activeProject)}
+              className="cursor-pointer text-ink-secondary transition-colors hover:text-ink"
+            >
+              Details
+            </button>
+            {activeProject.demoUrl ? (
+              <a
+                href={activeProject.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-accent transition-opacity hover:opacity-75"
+              >
+                <span>{activeProject.demoLabel}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.8]" />
+              </a>
+            ) : null}
+          </div>
         </div>
       ) : null}
 

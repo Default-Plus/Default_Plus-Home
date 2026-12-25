@@ -87,9 +87,9 @@ export const PROJECTS: ProjectItem[] = [
         variant: 3,
       },
     ],
-    demoUrl: "https://github.com/Default-Plus",
-    demoLabel: "GitHub",
-    archiveUrl: "https://default-plus.vercel.app/",
+    demoUrl: "https://yeobaek-theta.vercel.app",
+    demoLabel: "Live",
+    archiveUrl: "https://default-plus.vercel.app/projects/yeobaek",
   },
   {
     id: "sem",
@@ -127,9 +127,9 @@ export const PROJECTS: ProjectItem[] = [
         variant: 2,
       },
     ],
-    demoUrl: "https://sem-ledger.vercel.app/",
+    demoUrl: "https://sem-ledger.vercel.app",
     demoLabel: "Live",
-    archiveUrl: "https://default-plus.vercel.app/",
+    archiveUrl: "https://default-plus.vercel.app/projects/sem-ledger",
   },
   {
     id: "chan",
@@ -167,9 +167,9 @@ export const PROJECTS: ProjectItem[] = [
         variant: 2,
       },
     ],
-    demoUrl: "https://github.com/Default-Plus",
-    demoLabel: "GitHub",
-    archiveUrl: "https://default-plus.vercel.app/",
+    demoUrl: "https://chan-fridge.vercel.app",
+    demoLabel: "Live",
+    archiveUrl: "https://default-plus.vercel.app/projects/chan-fridge",
   },
   {
     id: "cafe-de-receipt",
@@ -216,7 +216,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     demoUrl: "https://cafe-de-receipt.vercel.app",
     demoLabel: "Live",
-    archiveUrl: "https://default-plus.vercel.app/",
+    archiveUrl: "https://default-plus.vercel.app/projects/cafe-de-receipt",
   },
   {
     id: "bowone-portfolio",
@@ -263,7 +263,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     demoUrl: "https://portfolio-bowone.vercel.app",
     demoLabel: "Live",
-    archiveUrl: "https://default-plus.vercel.app/",
+    archiveUrl: "https://default-plus.vercel.app/projects/bowone-portfolio",
   },
   {
     id: "archive-cat",
@@ -303,6 +303,6 @@ export const PROJECTS: ProjectItem[] = [
     ],
     demoUrl: "https://github.com/Default-Plus/archive-cat-rag",
     demoLabel: "GitHub",
-    archiveUrl: "https://default-plus.vercel.app/",
+    archiveUrl: "https://default-plus.vercel.app/projects/archive-cat",
   },
 ];
