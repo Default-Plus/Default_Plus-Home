@@ -32,6 +32,43 @@ function PlateArtwork({
   const pad = compact ? "p-3" : "p-4 sm:p-6";
 
   switch (theme) {
+    case "penbridge":
+      return (
+        <div className={`flex h-full w-full items-center justify-center ${pad}`}>
+          <div className="flex h-full w-full max-w-[92%] flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-2.5 sm:p-3.5">
+            <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-1 font-mono text-[7.5px]">
+              <span className="truncate text-accent">PENBRIDGE · 120HZ</span>
+              <span className="shrink-0 text-accent-warm">1.47 MB</span>
+            </div>
+            <div className="my-auto grid grid-cols-12 items-center gap-2">
+              <div className="col-span-5 border border-ink/14 bg-surface p-2">
+                <p className="truncate font-mono text-[7px] text-ink-muted">
+                  WIN HOST
+                </p>
+                <p className="mt-1 truncate text-[9px] font-medium text-ink">
+                  DXGI · NVENC
+                </p>
+              </div>
+              <div className="col-span-2 text-center font-mono text-[9px] text-accent">
+                ⇄
+              </div>
+              <div className="col-span-5 border border-accent/35 bg-surface p-2">
+                <p className="truncate font-mono text-[7px] text-accent">
+                  IPAD / TAB
+                </p>
+                <p className="mt-1 truncate text-[9px] font-medium text-ink">
+                  PEN · TILT
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-between gap-2 border-t border-ink/10 pt-1 font-mono text-[7.5px] text-ink-muted">
+              <span className="truncate">QR · USB-C · LAN</span>
+              <span className="shrink-0">ZERO-COPY</span>
+            </div>
+          </div>
+        </div>
+      );
+
     case "yeobaek":
       return (
         <div className={`flex h-full w-full items-center justify-center ${pad}`}>

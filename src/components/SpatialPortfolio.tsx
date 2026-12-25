@@ -159,7 +159,7 @@ export function SpatialPortfolio() {
         ) : (
           <p className="uppercase tracking-[0.18em] text-ink-muted">
             {view === "works"
-              ? "Works · 06"
+              ? `Works · ${String(PROJECTS.length).padStart(2, "0")}`
               : view === "about"
                 ? "About"
                 : "Contact"}
@@ -183,7 +183,7 @@ export function SpatialPortfolio() {
               onClick={() => handleSetView("works")}
               className="group inline-flex cursor-pointer items-center gap-2.5 border border-ink/18 bg-obsidian/70 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink backdrop-blur-md transition-all hover:border-accent hover:text-accent"
             >
-              <span>Works (06)</span>
+              <span>Works ({String(PROJECTS.length).padStart(2, "0")})</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </button>
           </motion.div>

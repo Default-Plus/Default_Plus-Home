@@ -1,6 +1,7 @@
 export type AspectRatioKey = "16/10" | "4/5" | "16/9";
 
 export type PlateTheme =
+  | "penbridge"
   | "yeobaek"
   | "sem"
   | "chan"
@@ -45,8 +46,55 @@ export interface ProjectItem {
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: "yeobaek",
+    id: "penbridge",
     index: "01",
+    group: "craft",
+    title: "PenBridge",
+    titleEn: "120Hz Tablet Bridge",
+    summary: "아이패드·갤럭시탭을 120Hz 액정 타블렛·서브모니터로 전환",
+    role: "기획 · 디자인 · 구현",
+    year: "2026",
+    shipFormat: "Windows · Android · iPad PWA",
+    aspect: "16/10",
+    plateTheme: "penbridge",
+    coverCaption: "120Hz 저지연 스트리밍 · 필압·틸트 · QR 무설치 연동",
+    problem:
+      "태블릿을 PC의 액정 타블렛 겸 보조모니터로 쓰기 위해 만든 1.47MB 초경량 브리지입니다. 별도 앱 설치 없이 iPad QR 스캔이나 USB 연결만으로 120Hz 화면과 펜 필압·틸트가 바로 동작합니다.",
+    contributions: [
+      "120Hz 저지연 화면 전송 및 필압·틸트·멀티터치 제스처 구현",
+      "앱 설치 없는 iPad QR 웹 연동 및 Android 3단계 자동 연결",
+      "1.47MB Windows 트레이 앱 설계 및 크로스플랫폼 배포",
+    ],
+    screens: [
+      {
+        figure: "01",
+        title: "120Hz 서브모니터",
+        caption: "PC 화면을 태블릿으로 지연 없이 확장",
+        aspect: "16/10",
+        variant: 1,
+      },
+      {
+        figure: "02",
+        title: "필압·틸트 & 제스처",
+        caption: "Apple Pencil·S Pen 필압 및 핀치 줌·실행취소",
+        aspect: "16/10",
+        variant: 2,
+      },
+      {
+        figure: "03",
+        title: "QR 무설치 연결",
+        caption: "트레이 앱 QR 스캔 한 번으로 즉시 연결",
+        aspect: "16/10",
+        variant: 3,
+      },
+    ],
+    demoUrl: "https://github.com/Default-Plus/PenBridge",
+    demoLabel: "GitHub",
+    archiveUrl: "https://default-plus.vercel.app/projects/penbridge",
+  },
+  {
+    id: "yeobaek",
+    index: "02",
     group: "trilogy",
     title: "여백",
     titleEn: "Yeobaek",
@@ -93,7 +141,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "sem",
-    index: "02",
+    index: "03",
     group: "trilogy",
     title: "셈",
     titleEn: "Sem",
@@ -133,7 +181,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "chan",
-    index: "03",
+    index: "04",
     group: "trilogy",
     title: "찬",
     titleEn: "Chan",
@@ -173,7 +221,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "cafe-de-receipt",
-    index: "04",
+    index: "05",
     group: "craft",
     title: "Cafe De Receipt",
     titleEn: "Ambient Focus",
@@ -220,7 +268,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "bowone-portfolio",
-    index: "05",
+    index: "06",
     group: "craft",
     title: "BOWONE Portfolio",
     titleEn: "Artist Portfolio",
@@ -267,7 +315,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "archive-cat",
-    index: "06",
+    index: "07",
     group: "craft",
     title: "ARCHIVE_CAT",
     titleEn: "Archive Bot",
