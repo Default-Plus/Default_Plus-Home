@@ -6,6 +6,7 @@ interface ObsidianPrismCanvasProps {
   dimmed: boolean;
   shiftedLeft: boolean;
   paused: boolean;
+  interactive?: boolean;
 }
 
 const VERTEX_SHADER = `
@@ -21,6 +22,7 @@ const FRAGMENT_SHADER = `
   uniform vec2 u_res;
   uniform float u_time;
   uniform vec2 u_mouse;
+  uniform vec2 u_drag;
   uniform float u_dim;
   uniform float u_shift;
 
@@ -43,9 +45,9 @@ const FRAGMENT_SHADER = `
   vec2 mapScene(vec3 p) {
     vec3 q = p - vec3(0.08 - u_shift * 0.52, 0.02, 0.0);
 
-    // Weighted orbital rotation responding smoothly to time & cursor
-    q.xz *= rot(u_time * 0.24 + u_mouse.x * 0.92);
-    q.yz *= rot(0.30 + u_time * 0.12 - u_mouse.y * 0.65);
+    // Weighted orbital rotation responding smoothly to time, cursor & drag
+    q.xz *= rot(u_time * 0.24 + u_mouse.x * 0.72 + u_drag.x);
+    q.yz *= rot(0.30 + u_time * 0.12 - u_mouse.y * 0.48 + u_drag.y);
 
     // Outer architectural twisted monolith frame
     vec3 qt = q;
@@ -179,13 +181,17 @@ export function ObsidianPrismCanvas({
   dimmed,
   shiftedLeft,
   paused,
+  interactive = true,
 }: ObsidianPrismCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stateRef = useRef({ dimmed, shiftedLeft, paused });
+  const stateRef = useRef({ dimmed, shiftedLeft, paused, interactive });
 
   useEffect(() => {
-    stateRef.current = { dimmed, shiftedLeft, paused };
-  }, [dimmed, shiftedLeft, paused]);
+    stateRef.current = { dimmed, shiftedLeft, paused, interactive };
+    if (!interactive && canvasRef.current) {
+      canvasRef.current.style.cursor = "default";
+    }
+  }, [dimmed, shiftedLeft, paused, interactive]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -236,6 +242,7 @@ export function ObsidianPrismCanvas({
     const uRes = gl.getUniformLocation(program, "u_res");
     const uTime = gl.getUniformLocation(program, "u_time");
     const uMouse = gl.getUniformLocation(program, "u_mouse");
+    const uDrag = gl.getUniformLocation(program, "u_drag");
     const uDim = gl.getUniformLocation(program, "u_dim");
     const uShift = gl.getUniformLocation(program, "u_shift");
 
@@ -243,27 +250,116 @@ export function ObsidianPrismCanvas({
     let targetY = 0;
     let mx = 0;
     let my = 0;
+    let dragYaw = 0;
+    let dragPitch = 0;
+    let targetYaw = 0;
+    let targetPitch = 0;
+    let velYaw = 0;
+    let velPitch = 0;
+    let isDragging = false;
+    let activePointerId: number | null = null;
+    let lastClientX = 0;
+    let lastClientY = 0;
     let curDim = 0;
     let curShift = 0;
     let elapsed = 0;
     let lastNow = performance.now();
     let rafId = 0;
 
+    const clampPitch = (val: number) => Math.max(-1.25, Math.min(1.25, val));
+
+    const updateCursor = (clientX: number, clientY: number) => {
+      if (!stateRef.current.interactive) {
+        canvas.style.cursor = "default";
+        return;
+      }
+      if (isDragging) {
+        canvas.style.cursor = "grabbing";
+        return;
+      }
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      const dx = (clientX - w * 0.5) / Math.min(w, h);
+      const dy = (clientY - h * 0.5) / Math.min(w, h);
+      const nearSculpture = Math.hypot(dx, dy) < 0.36;
+      canvas.style.cursor = nearSculpture ? "grab" : "default";
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!stateRef.current.interactive || event.button !== 0) return;
+      isDragging = true;
+      activePointerId = event.pointerId;
+      lastClientX = event.clientX;
+      lastClientY = event.clientY;
+      velYaw = 0;
+      velPitch = 0;
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
+      canvas.style.cursor = "grabbing";
+    };
+
     const handlePointerMove = (event: PointerEvent) => {
       const w = window.innerWidth || 1;
       const h = window.innerHeight || 1;
       targetX = (event.clientX / w) * 2 - 1;
       targetY = -((event.clientY / h) * 2 - 1);
+
+      if (isDragging && event.pointerId === activePointerId) {
+        if (!stateRef.current.interactive) {
+          isDragging = false;
+          activePointerId = null;
+          canvas.style.cursor = "default";
+          return;
+        }
+        const dx = event.clientX - lastClientX;
+        const dy = event.clientY - lastClientY;
+        lastClientX = event.clientX;
+        lastClientY = event.clientY;
+
+        const scale = 2.65 / Math.max(Math.min(w, h), 320);
+        const stepYaw = dx * scale;
+        const stepPitch = -dy * scale;
+
+        targetYaw += stepYaw;
+        targetPitch = clampPitch(targetPitch + stepPitch);
+        velYaw = velYaw * 0.45 + stepYaw * 0.55;
+        velPitch = velPitch * 0.45 + stepPitch * 0.55;
+      } else {
+        updateCursor(event.clientX, event.clientY);
+      }
+    };
+
+    const endDrag = (event: PointerEvent) => {
+      if (!isDragging || event.pointerId !== activePointerId) return;
+      isDragging = false;
+      try {
+        if (canvas.hasPointerCapture(event.pointerId)) {
+          canvas.releasePointerCapture(event.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+      activePointerId = null;
+      updateCursor(event.clientX, event.clientY);
     };
 
     const handlePointerLeave = () => {
       targetX = 0;
       targetY = 0;
+      if (!isDragging) {
+        canvas.style.cursor = "default";
+      }
     };
 
+    canvas.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("pointermove", handlePointerMove, {
       passive: true,
     });
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
     window.addEventListener("pointerleave", handlePointerLeave);
 
     const renderFrame = (now: number) => {
@@ -280,12 +376,34 @@ export function ObsidianPrismCanvas({
         gl.viewport(0, 0, width, height);
       }
 
-      if (!stateRef.current.paused && !prefersReduced) {
+      if (!stateRef.current.paused && !prefersReduced && !isDragging) {
         elapsed += dt;
       }
 
-      mx += (targetX - mx) * 0.055;
-      my += (targetY - my) * 0.055;
+      if (!isDragging) {
+        const frameScale = dt * 60;
+        targetYaw += velYaw * frameScale;
+        targetPitch = clampPitch(targetPitch + velPitch * frameScale);
+
+        const damping = Math.exp(-4.2 * dt);
+        velYaw *= damping;
+        velPitch *= damping;
+        if (Math.abs(velYaw) < 0.0001) velYaw = 0;
+        if (Math.abs(velPitch) < 0.0001) velPitch = 0;
+
+        // Gently settle extreme pitch tilt back toward balanced horizon when idle
+        if (Math.abs(velPitch) < 0.001 && Math.abs(targetPitch) > 0.72) {
+          targetPitch += (Math.sign(targetPitch) * 0.72 - targetPitch) * Math.min(1, dt * 1.4);
+        }
+      }
+
+      const followRate = isDragging ? 0.24 : 0.11;
+      dragYaw += (targetYaw - dragYaw) * followRate;
+      dragPitch += (targetPitch - dragPitch) * followRate;
+
+      const mouseEase = isDragging ? 0.015 : 0.055;
+      mx += (targetX - mx) * mouseEase;
+      my += (targetY - my) * mouseEase;
 
       const goalDim = stateRef.current.dimmed ? 1.0 : 0.0;
       const goalShift = stateRef.current.shiftedLeft ? 1.0 : 0.0;
@@ -295,6 +413,7 @@ export function ObsidianPrismCanvas({
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, elapsed);
       gl.uniform2f(uMouse, mx, my);
+      gl.uniform2f(uDrag, dragYaw, dragPitch);
       gl.uniform1f(uDim, curDim);
       gl.uniform1f(uShift, curShift);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -304,7 +423,10 @@ export function ObsidianPrismCanvas({
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      canvas.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
       window.removeEventListener("pointerleave", handlePointerLeave);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
@@ -317,7 +439,9 @@ export function ObsidianPrismCanvas({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-0 h-full w-full bg-obsidian"
+      className={`fixed inset-0 z-0 h-full w-full bg-obsidian ${
+        interactive ? "touch-none" : ""
+      }`}
     />
   );
 }

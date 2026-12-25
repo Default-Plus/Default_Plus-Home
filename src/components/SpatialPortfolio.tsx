@@ -94,6 +94,7 @@ export function SpatialPortfolio() {
         dimmed={view !== "home" || selectedProject !== null}
         shiftedLeft={view !== "home"}
         paused={paused3D}
+        interactive={view === "home" && selectedProject === null}
       />
 
       {/* Corner Radial Contrast Vignettes */}
