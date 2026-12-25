@@ -145,13 +145,6 @@ export function SpatialPortfolio() {
         {view === "home" ? (
           <>
             <p className="text-ink">Web · UI · AI</p>
-            <button
-              type="button"
-              onClick={() => handleSetView("works")}
-              className="cursor-pointer text-accent transition-opacity hover:opacity-75"
-            >
-              여백 · 셈 · 찬 ↗
-            </button>
             <p className="tabular-nums text-ink-secondary">
               {seoulTime ? `Seoul ${seoulTime} KST` : "Seoul"}
             </p>
