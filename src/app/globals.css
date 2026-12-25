@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-obsidian: #08090C;
+  --color-surface: #0F1218;
+  --color-plate: #141922;
+  --color-ink: #F2F4F8;
+  --color-ink-secondary: #9CA5B5;
+  --color-ink-muted: #687385;
+  --color-accent: #C8D4E6;
+  --color-accent-warm: #D8C3A5;
+
+  --font-sans: "SUIT Variable", "SUIT", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-serif-kr: "MaruBuri", "Noto Serif KR", Georgia, serif;
+  --font-display-en: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-obsidian: #08090C;
+  --ink-primary: #F2F4F8;
+  --ink-secondary: #9CA5B5;
+  --hairline: rgba(242, 244, 248, 0.12);
+  --hairline-strong: rgba(242, 244, 248, 0.24);
+  --accent-silver: #C8D4E6;
+}
+
+html,
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  word-break: keep-all;
+}
+
+::selection {
+  background-color: #C8D4E6;
+  color: #08090C;
+}
+
+/* Subtle architectural film grain over dark canvas */
+.obsidian-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.obsidian-grid {
+  background-image:
+    linear-gradient(to right, rgba(242, 244, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 244, 248, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Minimal scrollbar inside translucent panels & modals */
+.obsidian-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.obsidian-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.obsidian-scroll::-webkit-scrollbar-thumb {
+  background: rgba(242, 244, 248, 0.18);
+}
+.obsidian-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 244, 248, 0.34);
+}

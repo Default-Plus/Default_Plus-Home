@@ -1,0 +1,323 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+interface ObsidianPrismCanvasProps {
+  dimmed: boolean;
+  shiftedLeft: boolean;
+  paused: boolean;
+}
+
+const VERTEX_SHADER = `
+  attribute vec2 a_pos;
+  void main() {
+    gl_Position = vec4(a_pos, 0.0, 1.0);
+  }
+`;
+
+const FRAGMENT_SHADER = `
+  precision highp float;
+
+  uniform vec2 u_res;
+  uniform float u_time;
+  uniform vec2 u_mouse;
+  uniform float u_dim;
+  uniform float u_shift;
+
+  mat2 rot(float a) {
+    float s = sin(a), c = cos(a);
+    return mat2(c, -s, s, c);
+  }
+
+  float sdRoundBox(vec3 p, vec3 b, float r) {
+    vec3 q = abs(p) - b;
+    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+  }
+
+  float sdOctahedron(vec3 p, float s) {
+    p = abs(p);
+    return (p.x + p.y + p.z - s) * 0.57735027;
+  }
+
+  // Sculptural twisted dark obsidian glass monolith + suspended inner prism core
+  vec2 mapScene(vec3 p) {
+    vec3 q = p - vec3(0.08 - u_shift * 0.52, 0.02, 0.0);
+
+    // Weighted orbital rotation responding smoothly to time & cursor
+    q.xz *= rot(u_time * 0.24 + u_mouse.x * 0.92);
+    q.yz *= rot(0.30 + u_time * 0.12 - u_mouse.y * 0.65);
+
+    // Outer architectural twisted monolith frame
+    vec3 qt = q;
+    qt.xz *= rot(q.y * 0.44 + sin(u_time * 0.45) * 0.06);
+    float outerBox = sdRoundBox(qt, vec3(0.60, 1.06, 0.60), 0.10);
+    float innerCutX = sdRoundBox(qt, vec3(0.36, 1.32, 0.36), 0.05);
+    float innerCutSide = sdRoundBox(qt, vec3(0.85, 0.46, 0.30), 0.06);
+    float frame = max(outerBox, -min(innerCutX, innerCutSide));
+
+    // Suspended counter-rotating obsidian core inside the monolith
+    vec3 qc = q;
+    qc.xz *= rot(-u_time * 0.42);
+    qc.xy *= rot(u_time * 0.28);
+    float core = mix(
+      sdRoundBox(qc, vec3(0.22, 0.48, 0.22), 0.055),
+      sdOctahedron(qc, 0.46),
+      0.32
+    );
+
+    if (core < frame) {
+      return vec2(core, 2.0);
+    }
+    return vec2(frame, 1.0);
+  }
+
+  vec3 calcNormal(vec3 p) {
+    vec2 e = vec2(0.0022, 0.0);
+    return normalize(vec3(
+      mapScene(p + e.xyy).x - mapScene(p - e.xyy).x,
+      mapScene(p + e.yxy).x - mapScene(p - e.yxy).x,
+      mapScene(p + e.yyx).x - mapScene(p - e.yyx).x
+    ));
+  }
+
+  // Architectural studio HDRI reflections (ice silver key + subtle warm champagne rim)
+  vec3 studioEnv(vec3 rd) {
+    float y = rd.y * 0.5 + 0.5;
+    vec3 base = mix(vec3(0.025, 0.030, 0.038), vec3(0.095, 0.110, 0.135), y);
+
+    // Primary crisp ice-silver softbox
+    float key = smoothstep(0.60, 0.96, dot(rd, normalize(vec3(0.64, 0.58, 0.50))));
+    base += vec3(0.84, 0.90, 0.99) * key * 1.55;
+
+    // Secondary understated warm champagne rim strip
+    float rim = smoothstep(0.74, 0.98, dot(rd, normalize(vec3(-0.78, 0.30, -0.46))));
+    base += vec3(0.92, 0.82, 0.68) * rim * 1.15;
+
+    // Subtle top architectural studio light bar
+    float overhead = smoothstep(0.82, 0.99, dot(rd, normalize(vec3(0.05, 0.95, 0.22))));
+    base += vec3(0.75, 0.80, 0.90) * overhead * 0.95;
+
+    // Horizon sheen band
+    float horizon = exp(-abs(rd.y - 0.04) * 16.0);
+    base += vec3(0.18, 0.21, 0.26) * horizon;
+    return base;
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+
+    // Deep obsidian studio backdrop with delicate radial studio aura
+    vec2 lightCenter = vec2(0.06 - u_shift * 0.24, 0.02) + u_mouse * 0.08;
+    vec3 bg = vec3(0.031, 0.035, 0.047)
+      + vec3(0.038, 0.048, 0.068) * exp(-length(uv - lightCenter) * 1.85)
+      + vec3(0.018, 0.016, 0.014) * exp(-length(uv + vec2(0.35, -0.25)) * 2.2);
+
+    vec3 ro = vec3(0.0, 0.0, 3.45);
+    vec3 rd = normalize(vec3(uv, -1.72));
+
+    float t = 0.0;
+    float matId = 0.0;
+    for (int i = 0; i < 68; i++) {
+      vec3 p = ro + rd * t;
+      vec2 res = mapScene(p);
+      if (res.x < 0.0018) {
+        matId = res.y;
+        break;
+      }
+      if (t > 7.2) break;
+      t += res.x;
+    }
+
+    vec3 col = bg;
+    if (matId > 0.5) {
+      vec3 p = ro + rd * t;
+      vec3 n = calcNormal(p);
+      vec3 v = -rd;
+      vec3 r = reflect(rd, n);
+
+      float ndv = max(dot(n, v), 0.0);
+      float fresnel = pow(1.0 - ndv, 3.3);
+
+      // Subtle chromatic glass dispersion across RGB reflection vectors
+      float disp = matId > 1.5 ? 0.028 : 0.018;
+      vec3 envR = studioEnv(normalize(r + vec3(disp, 0.005, 0.0)));
+      vec3 envG = studioEnv(r);
+      vec3 envB = studioEnv(normalize(r - vec3(disp, 0.005, 0.0)));
+      vec3 glassRefl = vec3(envR.r, envG.g, envB.b);
+
+      // Subtle internal refraction glow
+      vec3 refr = refract(rd, n, 0.82);
+      vec3 refrCol = studioEnv(refr) * 0.42;
+
+      vec3 coreTint = matId > 1.5
+        ? vec3(0.075, 0.070, 0.065)
+        : vec3(0.032, 0.038, 0.048);
+
+      col = mix(coreTint + refrCol, glassRefl, 0.36 + 0.64 * fresnel);
+
+      // Crisp specular highlight on chamfered prism bevels
+      vec3 halfVec = normalize(normalize(vec3(0.6, 0.65, 0.5)) + v);
+      float spec = pow(max(dot(n, halfVec), 0.0), 48.0);
+      col += (matId > 1.5 ? vec3(0.92, 0.84, 0.72) : vec3(0.84, 0.90, 0.98)) * spec * 0.75;
+
+      // Grazing rim luminosity
+      col += (matId > 1.5 ? vec3(0.88, 0.78, 0.62) : vec3(0.76, 0.84, 0.96)) * pow(fresnel, 2.2) * 0.42;
+    }
+
+    // Filmic ACES-like compression
+    col = col / (col + vec3(0.84));
+    col = pow(col, vec3(0.92));
+
+    // Smooth dim when right-side panels are open
+    col *= (1.0 - u_dim * 0.40);
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+export function ObsidianPrismCanvas({
+  dimmed,
+  shiftedLeft,
+  paused,
+}: ObsidianPrismCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stateRef = useRef({ dimmed, shiftedLeft, paused });
+
+  useEffect(() => {
+    stateRef.current = { dimmed, shiftedLeft, paused };
+  }, [dimmed, shiftedLeft, paused]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const gl = canvas.getContext("webgl", {
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
+    if (!gl) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const compileShader = (type: number, source: string) => {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      return shader;
+    };
+
+    const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    if (!vs || !fs) return;
+
+    const program = gl.createProgram();
+    if (!program) return;
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+
+    const posLoc = gl.getAttribLocation(program, "a_pos");
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(program, "u_res");
+    const uTime = gl.getUniformLocation(program, "u_time");
+    const uMouse = gl.getUniformLocation(program, "u_mouse");
+    const uDim = gl.getUniformLocation(program, "u_dim");
+    const uShift = gl.getUniformLocation(program, "u_shift");
+
+    let targetX = 0;
+    let targetY = 0;
+    let mx = 0;
+    let my = 0;
+    let curDim = 0;
+    let curShift = 0;
+    let elapsed = 0;
+    let lastNow = performance.now();
+    let rafId = 0;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      targetX = (event.clientX / w) * 2 - 1;
+      targetY = -((event.clientY / h) * 2 - 1);
+    };
+
+    const handlePointerLeave = () => {
+      targetX = 0;
+      targetY = 0;
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
+    window.addEventListener("pointerleave", handlePointerLeave);
+
+    const renderFrame = (now: number) => {
+      rafId = window.requestAnimationFrame(renderFrame);
+      const dt = Math.min((now - lastNow) * 0.001, 0.05);
+      lastNow = now;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const width = Math.floor(canvas.clientWidth * dpr);
+      const height = Math.floor(canvas.clientHeight * dpr);
+      if (width > 0 && height > 0 && (canvas.width !== width || canvas.height !== height)) {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
+      }
+
+      if (!stateRef.current.paused && !prefersReduced) {
+        elapsed += dt;
+      }
+
+      mx += (targetX - mx) * 0.055;
+      my += (targetY - my) * 0.055;
+
+      const goalDim = stateRef.current.dimmed ? 1.0 : 0.0;
+      const goalShift = stateRef.current.shiftedLeft ? 1.0 : 0.0;
+      curDim += (goalDim - curDim) * 0.07;
+      curShift += (goalShift - curShift) * 0.06;
+
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, elapsed);
+      gl.uniform2f(uMouse, mx, my);
+      gl.uniform1f(uDim, curDim);
+      gl.uniform1f(uShift, curShift);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
+
+    rafId = window.requestAnimationFrame(renderFrame);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerleave", handlePointerLeave);
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="fixed inset-0 z-0 h-full w-full bg-obsidian"
+    />
+  );
+}
