@@ -16,9 +16,8 @@ export interface ProjectScreen {
   title: string;
   caption: string;
   aspect: AspectRatioKey;
-  /** 실제 스크린샷 준비 후 `/images/yeobaek-01.png` 형태로 채우면 자동 전환됩니다. */
   imageSrc?: string;
-  variant: 1 | 2 | 3;
+  variant: 1 | 2;
 }
 
 export interface ProjectItem {
@@ -34,7 +33,6 @@ export interface ProjectItem {
   aspect: AspectRatioKey;
   plateTheme: PlateTheme;
   coverCaption: string;
-  /** 실제 대표 스크린샷 준비 후 `/images/cover-yeobaek.png` 형태로 채우면 자동 전환됩니다. */
   coverImage?: string;
   problem: string;
   contributions: string[];
@@ -68,24 +66,17 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "120Hz 서브모니터",
-        caption: "PC 화면을 태블릿으로 지연 없이 확장",
+        title: "120Hz 제로카피 파이프라인",
+        caption: "Windows 호스트에서 iPad·Galaxy Tab으로 저지연 화면 전송",
         aspect: "16/10",
         variant: 1,
       },
       {
         figure: "02",
-        title: "필압·틸트 & 제스처",
-        caption: "Apple Pencil·S Pen 필압 및 핀치 줌·실행취소",
+        title: "필압·틸트 & QR 무설치 연결",
+        caption: "Apple Pencil·S Pen 필압·제스처 및 QR 스캔 즉시 연결",
         aspect: "16/10",
         variant: 2,
-      },
-      {
-        figure: "03",
-        title: "QR 무설치 연결",
-        caption: "트레이 앱 QR 스캔 한 번으로 즉시 연결",
-        aspect: "16/10",
-        variant: 3,
       },
     ],
     demoUrl: "https://github.com/Default-Plus/PenBridge",
@@ -105,6 +96,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "yeobaek",
     coverCaption: "메모 · 캘린더 · 투두 · 구글 드라이브 동기화",
+    coverImage: "/images/yeobaek-01.png",
     problem:
       "앱마다 흩어진 메모·일정·할 일을 하나로 묶었습니다. 회원가입과 구독 없이 오프라인에서 즉시 열리고, 내 구글 드라이브로 동기화됩니다.",
     contributions: [
@@ -115,24 +107,19 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "노트 & 체크리스트",
-        caption: "글쓰기 화면과 인라인 할 일 관리",
+        title: "이야기 & 노트",
+        caption: "카테고리 탭과 인라인 체크리스트 기반 기록 화면",
         aspect: "16/10",
+        imageSrc: "/images/yeobaek-01.png",
         variant: 1,
       },
       {
         figure: "02",
-        title: "@날짜 감지 & 캘린더",
-        caption: "문장 속 날짜 태그 자동 일정 연동",
+        title: "캘린더 & 연동 할 일",
+        caption: "날짜별 기록과 할 일을 한눈에 모아 보는 월간 뷰",
         aspect: "16/10",
+        imageSrc: "/images/yeobaek-02.png",
         variant: 2,
-      },
-      {
-        figure: "03",
-        title: "멀티 플랫폼 동기화",
-        caption: "웹·데스크탑·모바일 간 구글 드라이브 동기화",
-        aspect: "16/10",
-        variant: 3,
       },
     ],
     demoUrl: "https://yeobaek-theta.vercel.app",
@@ -149,9 +136,10 @@ export const PROJECTS: ProjectItem[] = [
     role: "기획 · 디자인 · 구현",
     year: "2026",
     shipFormat: "Live PWA · Drive Sync",
-    aspect: "4/5",
+    aspect: "16/10",
     plateTheme: "sem",
     coverCaption: "‘어제 초밥 1.8만’ 한 줄 자동 분류 & 소비 캘린더",
+    coverImage: "/images/sem-01.png",
     problem:
       "날짜와 항목을 일일이 고르는 입력 과정을 줄였습니다. ‘어제 초밥 1.8만’처럼 한 줄만 적으면 자동 분류되어 소비 캘린더에 정리됩니다.",
     contributions: [
@@ -162,16 +150,18 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "한 줄 빠른 입력",
-        caption: "단축키 `/`로 열어 문장 한 줄로 지출·수입 기록",
+        title: "3초 입력 & 월간 대시보드",
+        caption: "자연어 한 줄 입력과 일별·카테고리별 지출 차트",
         aspect: "16/10",
+        imageSrc: "/images/sem-01.png",
         variant: 1,
       },
       {
         figure: "02",
         title: "소비 캘린더",
-        caption: "일별 흐름·무지출 데이·잔여 예산 요약",
+        caption: "날짜별 수입·지출과 무지출 데이를 한눈에 확인",
         aspect: "16/10",
+        imageSrc: "/images/sem-02.png",
         variant: 2,
       },
     ],
@@ -189,9 +179,10 @@ export const PROJECTS: ProjectItem[] = [
     role: "기획 · 디자인 · 구현",
     year: "2026",
     shipFormat: "Mobile PWA · .ics",
-    aspect: "16/9",
+    aspect: "16/10",
     plateTheme: "chan",
     coverCaption: "‘우유 5일’ 한 줄 등록 & 냉장고–장보기 순환",
+    coverImage: "/images/chan-01.png",
     problem:
       "냉장고 속 식재료 폐기와 장보기 누락을 줄이기 위한 도구입니다. ‘우유 5일’처럼 한 줄로 등록하고, 다 먹은 재료는 바로 장보기 목록으로 넘깁니다.",
     contributions: [
@@ -202,16 +193,18 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "임박 재료 보드",
-        caption: "냉장·냉동·실온 탭 및 D-3 임박 필터",
+        title: "냉장고 & 빠른 입력",
+        caption: "한 줄 등록, 원클릭 프리셋, D-day 임박순 식재료 목록",
         aspect: "16/10",
+        imageSrc: "/images/chan-01.png",
         variant: 1,
       },
       {
         figure: "02",
-        title: "장보기 순환 리스트",
-        caption: "소비된 재료 장보기 연동 및 일괄 재등록",
+        title: "월간 소비 리포트",
+        caption: "소비 완료율과 폐기 내역을 집계하는 리포트 뷰",
         aspect: "16/10",
+        imageSrc: "/images/chan-02.png",
         variant: 2,
       },
     ],
@@ -229,9 +222,10 @@ export const PROJECTS: ProjectItem[] = [
     role: "디자인 · 구현",
     year: "2025",
     shipFormat: "Live Web",
-    aspect: "4/5",
+    aspect: "16/10",
     plateTheme: "receipt",
     coverCaption: "환경음 믹싱 · 집중 타이머 · 영수증 출력",
+    coverImage: "/images/receipt-01.png",
     problem:
       "카페 환경음을 직접 섞어 들으며 집중하고, 세션이 끝나면 그 시간을 한 장의 영수증 이미지로 남기는 독립형 웹입니다.",
     contributions: [
@@ -242,24 +236,11 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "사운드 믹서",
-        caption: "여러 카페 환경음 조합 인터페이스",
+        title: "집중 목표 · 80mm 영수증 · 사운드 믹서",
+        caption: "환경음 프리셋 조절과 영수증 출력이 한 화면에서 완결되는 구성",
         aspect: "16/10",
+        imageSrc: "/images/receipt-01.png",
         variant: 1,
-      },
-      {
-        figure: "02",
-        title: "집중 타이머",
-        caption: "작업 방해를 최소화한 타이머 화면",
-        aspect: "16/10",
-        variant: 2,
-      },
-      {
-        figure: "03",
-        title: "영수증 출력",
-        caption: "집중 시간과 짧은 문장을 영수증으로 저장",
-        aspect: "4/5",
-        variant: 3,
       },
     ],
     demoUrl: "https://cafe-de-receipt.vercel.app",
@@ -279,6 +260,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "bowone",
     coverCaption: "작품 중심 미니멀 전시 레이아웃 리뉴얼",
+    coverImage: "/images/bowone-01.png",
     problem:
       "3D 작업물이 기존 틀에 가려지지 않도록 장식을 비우고, 작품의 비율과 탐색 흐름 중심으로 전면 리뉴얼했습니다.",
     contributions: [
@@ -290,23 +272,18 @@ export const PROJECTS: ProjectItem[] = [
       {
         figure: "01",
         title: "전시 메인",
-        caption: "대표 작업물 중심 진입 화면",
+        caption: "대표 작업물이 화면 전체를 채우는 진입 화면",
         aspect: "16/10",
+        imageSrc: "/images/bowone-01.png",
         variant: 1,
       },
       {
         figure: "02",
-        title: "작품 아카이브",
-        caption: "작업 비율에 맞춘 갤러리 그리드",
+        title: "분야별 작품 아카이브",
+        caption: "분야 인덱스·세부 필터·검색이 연동된 포트폴리오 목록",
         aspect: "16/10",
+        imageSrc: "/images/bowone-02.png",
         variant: 2,
-      },
-      {
-        figure: "03",
-        title: "개별 작품 뷰",
-        caption: "큰 이미지와 짧은 캡션 중심 상세 페이지",
-        aspect: "16/10",
-        variant: 3,
       },
     ],
     demoUrl: "https://portfolio-bowone.vercel.app",
@@ -336,15 +313,15 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "맥락 질의응답",
-        caption: "질문 기반 과거 기록 요약 및 출처 안내",
+        title: "대화형 출처 검색",
+        caption: "일상 질문으로 과거 채널 기록을 찾고 원본 출처까지 제시",
         aspect: "16/10",
         variant: 1,
       },
       {
         figure: "02",
-        title: "자동 기록 축적",
-        caption: "채널 링크·메모 자동 인덱싱 구조",
+        title: "채널 자동 인덱싱",
+        caption: "메시지·링크를 별도 정리 없이 영구 아카이브로 축적",
         aspect: "16/10",
         variant: 2,
       },

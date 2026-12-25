@@ -10,7 +10,7 @@ interface EditorialPlateProps {
   label: string;
   shipTag?: string;
   imageSrc?: string;
-  variant?: 1 | 2 | 3;
+  variant?: 1 | 2;
   compact?: boolean;
 }
 
@@ -20,251 +20,248 @@ const ASPECT_CLASS_MAP: Record<AspectRatioKey, string> = {
   "16/9": "aspect-[16/9]",
 };
 
-function PlateArtwork({
-  theme,
+function PenBridgeArtwork({
   variant = 1,
   compact = false,
 }: {
-  theme: PlateTheme;
-  variant?: 1 | 2 | 3;
+  variant?: 1 | 2;
   compact?: boolean;
 }) {
-  const pad = compact ? "p-3" : "p-4 sm:p-6";
+  const pad = compact ? "p-3" : "p-5 sm:p-7";
 
-  switch (theme) {
-    case "penbridge":
-      return (
-        <div className={`flex h-full w-full items-center justify-center ${pad}`}>
-          <div className="flex h-full w-full max-w-[92%] flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-2.5 sm:p-3.5">
-            <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-1 font-mono text-[7.5px]">
-              <span className="truncate text-accent">PENBRIDGE · 120HZ</span>
-              <span className="shrink-0 text-accent-warm">1.47 MB</span>
+  if (variant === 2) {
+    // Variant 2: Apple Pencil / S Pen Stylus Pressure + QR Zero-Install Spec Sheet
+    return (
+      <div className={`flex h-full w-full items-center justify-center ${pad}`}>
+        <div className="grid h-full w-full max-w-[94%] grid-cols-12 gap-3 overflow-hidden">
+          {/* Left: Stylus Windows Ink Pressure Curve */}
+          <div className="col-span-7 flex flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-3.5 sm:p-4">
+            <div className="flex items-center justify-between font-mono text-[8.5px]">
+              <span className="text-accent">WINDOWS INK · PT_PEN</span>
+              <span className="text-ink-muted">120HZ</span>
             </div>
-            <div className="my-auto grid grid-cols-12 items-center gap-2">
-              <div className="col-span-5 border border-ink/14 bg-surface p-2">
-                <p className="truncate font-mono text-[7px] text-ink-muted">
-                  WIN HOST
-                </p>
-                <p className="mt-1 truncate text-[9px] font-medium text-ink">
-                  DXGI · NVENC
-                </p>
-              </div>
-              <div className="col-span-2 text-center font-mono text-[9px] text-accent">
-                ⇄
-              </div>
-              <div className="col-span-5 border border-accent/35 bg-surface p-2">
-                <p className="truncate font-mono text-[7px] text-accent">
-                  IPAD / TAB
-                </p>
-                <p className="mt-1 truncate text-[9px] font-medium text-ink">
-                  PEN · TILT
-                </p>
-              </div>
-            </div>
-            <div className="flex justify-between gap-2 border-t border-ink/10 pt-1 font-mono text-[7.5px] text-ink-muted">
-              <span className="truncate">QR · USB-C · LAN</span>
-              <span className="shrink-0">ZERO-COPY</span>
-            </div>
-          </div>
-        </div>
-      );
 
-    case "yeobaek":
-      return (
-        <div className={`flex h-full w-full items-center justify-center ${pad}`}>
-          <div className="grid h-full w-full max-w-[92%] grid-cols-12 overflow-hidden border border-ink/14 bg-obsidian/92">
-            <div className="col-span-4 flex flex-col justify-between overflow-hidden border-r border-ink/10 p-2.5">
-              <div className="space-y-1">
-                <p className="truncate font-mono text-[7.5px] tracking-[0.1em] text-ink-muted">
-                  STORIES
-                </p>
-                <div className="h-1 w-8 bg-accent/60" />
-              </div>
-              <div className="grid grid-cols-5 gap-0.5">
-                {Array.from({ length: 10 }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={`aspect-square ${
-                      i === (variant + 3) % 10 ? "bg-accent" : "bg-ink/12"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-            <div className="col-span-8 flex flex-col justify-between overflow-hidden p-2.5 sm:p-3">
-              <div className="min-w-0 space-y-1.5">
-                <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-1">
-                  <span className="truncate font-mono text-[7.5px] text-accent">
-                    YEOBAEK · SYNCED
-                  </span>
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                </div>
-                <p className="truncate font-serif-kr text-[11px] text-ink">
-                  오늘의 기록과 할 일
-                </p>
-                <p className="truncate text-[9.5px] text-ink-secondary">
-                  ☐ @내일 최종 검수
-                </p>
-              </div>
-              <div className="flex justify-between gap-2 border-t border-ink/10 pt-1 font-mono text-[7.5px] text-ink-muted">
-                <span className="truncate">LOCAL 0MS</span>
-                <span className="shrink-0">DRIVE</span>
+            <div className="my-auto py-2">
+              <svg
+                viewBox="0 0 220 72"
+                className="h-14 w-full sm:h-16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <line
+                  x1="0"
+                  y1="62"
+                  x2="220"
+                  y2="62"
+                  stroke="rgba(242,244,248,0.12)"
+                  strokeWidth="1"
+                />
+                <path
+                  d="M4 60 C 55 58, 110 34, 216 8"
+                  stroke="#C8D4E6"
+                  strokeWidth="1.8"
+                />
+                <circle cx="144" cy="28" r="3.5" fill="#D8C3A5" />
+              </svg>
+              <div className="mt-1 flex justify-between font-mono text-[8px] text-ink-muted">
+                <span>PRESSURE GAMMA</span>
+                <span>TILT X / Y · HOVER</span>
               </div>
             </div>
-          </div>
-        </div>
-      );
 
-    case "sem":
-      return (
-        <div className={`flex h-full w-full items-center justify-center ${pad}`}>
-          <div className="flex h-full w-full max-w-[90%] flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-2.5 sm:p-3.5">
-            <div className="flex items-baseline justify-between gap-2 border-b border-ink/10 pb-1.5">
-              <span className="truncate font-mono text-[8px] text-accent">
-                SEM · 3S LEDGER
+            <div className="flex flex-wrap gap-1.5 border-t border-ink/10 pt-2 font-mono text-[8px] text-ink-secondary">
+              <span className="border border-ink/14 px-1.5 py-0.5">
+                2-FINGER ZOOM
               </span>
-              <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink">
-                ₩ 1,248,000
+              <span className="border border-ink/14 px-1.5 py-0.5">
+                UNDO / REDO
               </span>
             </div>
-            <div className="my-1.5 truncate border border-accent/25 bg-surface px-2 py-1 font-mono text-[9px] text-ink">
-              / 어제 초밥 1.8만
-            </div>
-            <div className="space-y-1 text-[9.5px]">
-              <div className="flex justify-between gap-2">
-                <span className="truncate text-ink-secondary">초밥 · 식비</span>
-                <span className="shrink-0 font-mono tabular-nums text-ink">
-                  -18,000
-                </span>
-              </div>
-              {!compact ? (
-                <div className="flex justify-between gap-2 border-t border-ink/8 pt-1">
-                  <span className="truncate text-ink-secondary">
-                    알바 급여 · 수입
-                  </span>
-                  <span className="shrink-0 font-mono tabular-nums text-accent-warm">
-                    +185,000
-                  </span>
-                </div>
-              ) : null}
-            </div>
           </div>
-        </div>
-      );
 
-    case "chan":
-      return (
-        <div className={`flex h-full w-full items-center justify-center ${pad}`}>
-          <div className="flex h-full w-full max-w-[92%] flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-2.5 sm:p-3.5">
-            <div className="flex justify-between gap-2 border-b border-ink/10 pb-1 font-mono text-[7.5px]">
-              <span className="truncate text-accent">CHAN · FRIDGE</span>
-              <span className="shrink-0 text-accent-warm">D-3 · 2건</span>
-            </div>
-            <div className="my-auto grid grid-cols-3 gap-1.5">
+          {/* Right: Zero-Install iPad QR Bridge */}
+          <div className="col-span-5 flex flex-col justify-between overflow-hidden border border-accent/30 bg-obsidian/92 p-3.5 sm:p-4">
+            <span className="font-mono text-[8px] text-accent">
+              IPAD SAFARI PWA
+            </span>
+
+            {/* Minimalist geometric QR pattern */}
+            <div className="my-auto mx-auto grid grid-cols-5 gap-1 border border-ink/15 bg-surface p-2">
               {[
-                { name: "두부 2모", dday: "D-1", urgent: true },
-                { name: "우유 1팩", dday: "D-5", urgent: false },
-                { name: "삼겹살", dday: "D-14", urgent: false },
-              ].map((item) => (
-                <div
-                  key={item.name}
-                  className={`min-w-0 overflow-hidden border p-1.5 ${
-                    item.urgent
-                      ? "border-accent-warm/50 bg-surface"
-                      : "border-ink/10 bg-surface/50"
-                  }`}
-                >
-                  <span
-                    className={`block font-mono text-[8px] ${
-                      item.urgent ? "text-accent-warm" : "text-ink-muted"
-                    }`}
-                  >
-                    {item.dday}
-                  </span>
-                  <p className="mt-1 truncate text-[9px] font-medium text-ink">
-                    {item.name}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-between gap-2 border-t border-ink/10 pt-1 font-mono text-[7.5px] text-ink-muted">
-              <span className="truncate">냉장고 ↔ 장보기</span>
-              <span className="shrink-0">.ICS</span>
-            </div>
-          </div>
-        </div>
-      );
-
-    case "receipt":
-      return (
-        <div className={`flex h-full w-full items-center justify-center ${pad}`}>
-          <div className="flex h-full w-[66%] max-w-[210px] flex-col justify-between overflow-hidden border border-ink/20 bg-surface px-3 py-2.5">
-            <div className="truncate border-b border-dashed border-ink/20 pb-1 text-center font-mono text-[8px] tracking-[0.14em] text-accent">
-              CAFE DE RECEIPT
-            </div>
-            <div className="space-y-1 font-mono text-[8px] text-ink-secondary">
-              <div className="flex justify-between">
-                <span>RAIN</span>
-                <span>45%</span>
-              </div>
-              <div className="flex justify-between">
-                <span>FOCUS</span>
-                <span>50M</span>
-              </div>
-            </div>
-            <div className="flex h-3.5 items-end justify-between gap-[2px] border-t border-dashed border-ink/20 pt-1 opacity-60">
-              {[3, 1, 2, 1, 3, 2, 1, 2, 3, 1, 2, 1, 3].map((b, i) => (
+                1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1,
+                1, 0, 1, 0,
+              ].map((cell, i) => (
                 <span
                   key={i}
-                  className="h-full bg-ink"
-                  style={{ width: `${b * 1.6}px` }}
+                  className={`h-2.5 w-2.5 sm:h-3 sm:w-3 ${
+                    cell ? "bg-ink/85" : "bg-transparent"
+                  }`}
                 />
               ))}
             </div>
-          </div>
-        </div>
-      );
 
-    case "bowone":
-      return (
-        <div className={`flex h-full w-full items-center justify-center ${pad}`}>
-          <div className="grid h-full w-full max-w-[90%] grid-cols-12 items-center gap-2.5 overflow-hidden">
-            <div className="col-span-7 flex h-full max-h-[92%] items-center justify-center border border-ink/14 bg-obsidian p-2">
-              <div className="h-11 w-11 rounded-full border border-accent/45 bg-plate sm:h-14 sm:w-14" />
-            </div>
-            <div className="col-span-5 flex h-full max-h-[92%] flex-col justify-between gap-1.5 overflow-hidden">
-              <div className="min-h-0 flex-1 border border-ink/12 bg-surface p-1.5">
-                <div className="h-full w-full border border-ink/10 bg-obsidian/70" />
-              </div>
-              <span className="truncate font-mono text-[7.5px] text-ink-muted">
-                BOWONE · 3D
-              </span>
+            <div className="border-t border-ink/10 pt-2 text-center font-mono text-[8px] text-ink-muted">
+              SCAN QR · NO APP INSTALL
             </div>
           </div>
         </div>
-      );
-
-    case "archive":
-      return (
-        <div className={`flex h-full w-full items-center justify-center ${pad}`}>
-          <div className="flex h-full w-full max-w-[92%] flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-2.5 sm:p-3.5">
-            <div className="flex justify-between gap-2 border-b border-ink/10 pb-1 font-mono text-[7.5px] text-ink-muted">
-              <span className="truncate text-accent">ARCHIVE_CAT</span>
-              <span className="shrink-0">REF · 02</span>
-            </div>
-            <div className="my-auto space-y-1.5 text-[9px]">
-              <div className="ml-auto max-w-[85%] truncate border border-ink/15 bg-surface px-2 py-1 text-ink">
-                저번 디자인 링크 뭐였지?
-              </div>
-              <div className="max-w-[90%] truncate border-l-2 border-accent pl-2 text-ink-secondary">
-                #design 기록 출처 2건
-              </div>
-            </div>
-            <div className="h-px w-full bg-ink/10" />
-          </div>
-        </div>
-      );
+      </div>
+    );
   }
+
+  // Variant 1: Official PenBridge Logo + 120Hz Zero-Copy Streaming Bridge
+  return (
+    <div className={`flex h-full w-full items-center justify-center ${pad}`}>
+      <div className="flex h-full w-full max-w-[94%] flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-3.5 sm:p-5">
+        <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-2">
+          <div className="flex items-center gap-2.5">
+            <div className="relative h-6 w-6 shrink-0 overflow-hidden rounded-[6px] border border-ink/15 sm:h-7 sm:w-7">
+              <Image
+                src="/images/penbridge-logo.png"
+                alt="PenBridge logo"
+                fill
+                sizes="28px"
+                className="object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-mono text-[9.5px] font-semibold tracking-[0.06em] text-ink">
+                PENBRIDGE
+              </p>
+              {!compact ? (
+                <p className="truncate font-mono text-[7.5px] text-ink-muted">
+                  PURE RUST HOST · 1.47 MB
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <span className="shrink-0 border border-accent/35 px-2 py-0.5 font-mono text-[8px] text-accent">
+            120 HZ
+          </span>
+        </div>
+
+        <div className="my-auto grid grid-cols-11 items-center gap-2">
+          <div className="col-span-5 border border-ink/14 bg-surface p-2.5 sm:p-3">
+            <p className="truncate font-mono text-[7.5px] text-ink-muted">
+              WINDOWS HOST
+            </p>
+            <p className="mt-1 truncate text-[10px] font-medium text-ink sm:text-[11px]">
+              DXGI · NVENC H.264
+            </p>
+          </div>
+
+          <div className="col-span-1 text-center font-mono text-[10px] text-accent">
+            ⇄
+          </div>
+
+          <div className="col-span-5 border border-accent/35 bg-surface p-2.5 sm:p-3">
+            <p className="truncate font-mono text-[7.5px] text-accent">
+              IPAD · GALAXY TAB
+            </p>
+            <p className="mt-1 truncate text-[10px] font-medium text-ink sm:text-[11px]">
+              APPLE PENCIL · S PEN
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 border-t border-ink/10 pt-2 font-mono text-[8px] text-ink-muted">
+          <span className="truncate">USB ADB · TETHERING · WI-FI LAN</span>
+          <span className="shrink-0 text-accent-warm">ZERO-COPY</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ArchiveCatArtwork({
+  variant = 1,
+  compact = false,
+}: {
+  variant?: 1 | 2;
+  compact?: boolean;
+}) {
+  const pad = compact ? "p-3" : "p-5 sm:p-7";
+
+  if (variant === 2) {
+    // Variant 2: Auto-Archiving Channel Flow
+    return (
+      <div className={`flex h-full w-full items-center justify-center ${pad}`}>
+        <div className="flex h-full w-full max-w-[94%] flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-3.5 sm:p-5">
+          <div className="flex items-center justify-between border-b border-ink/10 pb-2 font-mono text-[8.5px]">
+            <span className="text-accent">AUTO INDEXING · CHANNELS</span>
+            <span className="text-ink-muted">PERSISTENT STORE</span>
+          </div>
+
+          <div className="my-auto grid grid-cols-3 gap-2.5">
+            {[
+              { ch: "#design-ref", count: "142 links", status: "INDEXED" },
+              { ch: "#meeting-log", count: "89 notes", status: "INDEXED" },
+              { ch: "#ai-papers", count: "64 docs", status: "SYNCED" },
+            ].map((item) => (
+              <div
+                key={item.ch}
+                className="flex flex-col justify-between overflow-hidden border border-ink/12 bg-surface p-2.5 sm:p-3"
+              >
+                <span className="truncate font-mono text-[8.5px] text-accent">
+                  {item.ch}
+                </span>
+                <p className="mt-2 truncate text-[10px] font-medium text-ink">
+                  {item.count}
+                </p>
+                <span className="mt-1 font-mono text-[7.5px] text-ink-muted">
+                  {item.status}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-between border-t border-ink/10 pt-2 font-mono text-[8px] text-ink-muted">
+            <span>NO MANUAL FOLDERS</span>
+            <span>CONTEXT RETRIEVAL</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Variant 1: Realistic Discord Q&A Thread with Source Citations
+  return (
+    <div className={`flex h-full w-full items-center justify-center ${pad}`}>
+      <div className="flex h-full w-full max-w-[94%] flex-col justify-between overflow-hidden border border-ink/14 bg-obsidian/92 p-3 sm:p-5">
+        <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-1.5 font-mono text-[8px]">
+          <span className="truncate text-accent">ARCHIVE_CAT · #general</span>
+          <span className="shrink-0 text-ink-muted">SOURCE CITED</span>
+        </div>
+
+        <div className="my-auto space-y-2.5 py-1 text-[10px] sm:text-[11px]">
+          <div className="ml-auto max-w-[82%] truncate border border-ink/16 bg-surface px-3 py-1.5 text-ink">
+            저번에 공유한 타이포 레퍼런스 링크 뭐였지?
+          </div>
+
+          <div className="max-w-[90%] space-y-1.5 border-l-2 border-accent pl-3">
+            <p className="truncate text-ink-secondary">
+              11/14 #design 채널 기록에서 찾았습니다.
+            </p>
+            {!compact ? (
+              <div className="flex flex-wrap gap-1.5 font-mono text-[8px] text-accent">
+                <span className="border border-accent/30 px-1.5 py-0.5">
+                  REF #14 · workroom.kr
+                </span>
+                <span className="border border-ink/15 px-1.5 py-0.5 text-ink-secondary">
+                  REF #29 · cfc
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="flex justify-between border-t border-ink/10 pt-1.5 font-mono text-[7.5px] text-ink-muted">
+          <span>DISCORD HYBRID SEARCH</span>
+          <span>VERIFIED REF</span>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function EditorialPlate({
@@ -286,8 +283,8 @@ export function EditorialPlate({
           src={imageSrc}
           alt={label}
           fill
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover"
+          sizes="(max-width: 1024px) 100vw, 680px"
+          className="object-cover object-top"
         />
       ) : (
         <div className="obsidian-grid relative flex h-full w-full flex-col justify-between overflow-hidden">
@@ -298,12 +295,16 @@ export function EditorialPlate({
             </span>
           </div>
           <div className="min-h-0 flex-1 overflow-hidden">
-            <PlateArtwork theme={theme} variant={variant} compact={compact} />
+            {theme === "penbridge" ? (
+              <PenBridgeArtwork variant={variant} compact={compact} />
+            ) : (
+              <ArchiveCatArtwork variant={variant} compact={compact} />
+            )}
           </div>
           <div className="flex shrink-0 items-center justify-between gap-2 border-t border-ink/10 px-3 py-1.5 text-[10px] text-ink-secondary">
             <span className="truncate">{label}</span>
             <span className="shrink-0 font-mono text-[9px] text-ink-muted">
-              PREVIEW
+              OVERVIEW
             </span>
           </div>
         </div>
