@@ -17,7 +17,7 @@ export interface ProjectScreen {
   caption: string;
   aspect: AspectRatioKey;
   imageSrc?: string;
-  variant: 1 | 2;
+  variant: 1 | 2 | 3;
 }
 
 export interface ProjectItem {
@@ -56,6 +56,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "penbridge",
     coverCaption: "120Hz 저지연 스트리밍 · 필압·틸트 · QR 무설치 연동",
+    coverImage: "/images/penbridge-01.png",
     problem:
       "태블릿을 PC의 액정 타블렛 겸 보조모니터로 쓰기 위해 만든 1.47MB 초경량 브리지입니다. 별도 앱 설치 없이 iPad QR 스캔이나 USB 연결만으로 120Hz 화면과 펜 필압·틸트가 바로 동작합니다.",
     contributions: [
@@ -66,17 +67,27 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "120Hz 제로카피 파이프라인",
-        caption: "Windows 호스트에서 iPad·Galaxy Tab으로 저지연 화면 전송",
+        title: "PC ↔ 태블릿 120Hz 액정 타블렛 연동",
+        caption: "Windows 확장 화면을 태블릿으로 실시간 전송하고 스타일러스 필압·호버를 1:1 반영",
         aspect: "16/10",
+        imageSrc: "/images/penbridge-01.png",
         variant: 1,
       },
       {
         figure: "02",
-        title: "필압·틸트 & QR 무설치 연결",
-        caption: "Apple Pencil·S Pen 필압·제스처 및 QR 스캔 즉시 연결",
+        title: "태블릿 플로팅 HUD & 1.47MB 트레이 호스트",
+        caption: "120fps 상태·모니터 전환·제스처 HUD와 Windows 트레이 설정 UI",
         aspect: "16/10",
+        imageSrc: "/images/penbridge-02.png",
         variant: 2,
+      },
+      {
+        figure: "03",
+        title: "iPad · 브라우저 무설치 QR 연결",
+        caption: "별도 앱 설치 없이 내장 오프라인 QR 스캔만으로 Safari 120Hz 즉시 연결",
+        aspect: "16/10",
+        imageSrc: "/images/penbridge-03.png",
+        variant: 3,
       },
     ],
     demoUrl: "https://github.com/Default-Plus/PenBridge",
