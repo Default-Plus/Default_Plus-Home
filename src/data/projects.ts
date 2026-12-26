@@ -16,7 +16,7 @@ export interface ProjectScreen {
   title: string;
   caption: string;
   aspect: AspectRatioKey;
-  imageSrc?: string;
+  imageSrc: string;
   variant: 1 | 2 | 3;
 }
 
@@ -33,7 +33,7 @@ export interface ProjectItem {
   aspect: AspectRatioKey;
   plateTheme: PlateTheme;
   coverCaption: string;
-  coverImage?: string;
+  coverImage: string;
   problem: string;
   contributions: string[];
   screens: ProjectScreen[];
@@ -322,6 +322,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "archive",
     coverCaption: "채널 기록 맥락 검색 & 원본 출처 제시",
+    coverImage: "/images/archive-cat-01.png",
     problem:
       "메신저 채널에 묻힌 링크와 논의를 일상 문장으로 질문해 원래 출처와 함께 다시 찾는 검색 봇입니다.",
     contributions: [
@@ -335,6 +336,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "대화형 출처 검색",
         caption: "일상 질문으로 과거 채널 기록을 찾고 원본 출처까지 제시",
         aspect: "16/10",
+        imageSrc: "/images/archive-cat-01.png",
         variant: 1,
       },
       {
@@ -342,6 +344,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "채널 자동 인덱싱",
         caption: "메시지·링크를 별도 정리 없이 영구 아카이브로 축적",
         aspect: "16/10",
+        imageSrc: "/images/archive-cat-02.png",
         variant: 2,
       },
     ],

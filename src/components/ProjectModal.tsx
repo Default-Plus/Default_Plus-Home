@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import type { ProjectItem } from "@/data/projects";
@@ -20,22 +20,26 @@ export function ProjectModal({
   onNavigate,
 }: ProjectModalProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [activeScreenIdx, setActiveScreenIdx] = useState(0);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     if (!project) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowLeft") onNavigate("prev");
       if (event.key === "ArrowRight") onNavigate("next");
     };
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKey);
+    };
   }, [project, onClose, onNavigate]);
 
   useEffect(() => {
-    setActiveScreenIdx(0);
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
     }
@@ -45,9 +49,6 @@ export function ProjectModal({
     project?.id === "yeobaek" ||
     project?.id === "sem" ||
     project?.id === "chan";
-
-  const activeScreen =
-    project?.screens[activeScreenIdx] ?? project?.screens[0] ?? null;
 
   return (
     <AnimatePresence>
@@ -64,7 +65,7 @@ export function ProjectModal({
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReduced ? 0 : 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             aria-hidden="true"
           />
 
@@ -86,7 +87,7 @@ export function ProjectModal({
               duration: prefersReduced ? 0.14 : 0.28,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="relative z-10 flex max-h-[90dvh] w-full max-w-[740px] flex-col overflow-hidden border border-ink/15 bg-surface/95 text-ink backdrop-blur-xl"
+            className="relative z-10 flex max-h-[90dvh] w-full max-w-[780px] flex-col overflow-hidden border border-ink/15 bg-surface/96 text-ink backdrop-blur-xl"
           >
             {/* Header */}
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-ink/12 px-5 sm:px-7">
@@ -124,7 +125,7 @@ export function ProjectModal({
               </button>
             </div>
 
-            {/* Body */}
+            {/* Continuous Scroll Body */}
             <div
               ref={scrollRef}
               className="obsidian-scroll flex-1 overflow-y-auto px-5 py-7 sm:px-8 sm:py-8"
@@ -169,69 +170,40 @@ export function ProjectModal({
                 </p>
               </section>
 
-              {/* 02. Screens — Clean Single-Frame Tabbed Viewer */}
-              {activeScreen ? (
-                <section className="border-b border-ink/12 py-6">
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-accent">
-                      02 · Screens
-                    </p>
+              {/* 02. Screens — Continuous Scroll Gallery (No Tab Clicks Required) */}
+              <section className="border-b border-ink/12 py-6">
+                <div className="mb-5 flex items-baseline justify-between">
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-accent">
+                    02 · Screens
+                  </p>
+                  <span className="font-mono text-[10px] text-ink-muted">
+                    {String(project.screens.length).padStart(2, "0")} Views
+                  </span>
+                </div>
 
-                    {project.screens.length > 1 ? (
-                      <div
-                        role="tablist"
-                        aria-label="화면 전환"
-                        className="inline-flex border border-ink/18 font-mono text-[10.5px]"
-                      >
-                        {project.screens.map((scr, idx) => {
-                          const isSelected = idx === activeScreenIdx;
-                          return (
-                            <button
-                              key={scr.figure}
-                              type="button"
-                              role="tab"
-                              aria-selected={isSelected}
-                              onClick={() => setActiveScreenIdx(idx)}
-                              className={`cursor-pointer px-2.5 py-1 transition-colors ${
-                                idx > 0 ? "border-l border-ink/18" : ""
-                              } ${
-                                isSelected
-                                  ? "bg-accent font-semibold text-obsidian"
-                                  : "text-ink-secondary hover:text-ink"
-                              }`}
-                            >
-                              {scr.figure}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <figure>
-                    <EditorialPlate
-                      theme={project.plateTheme}
-                      aspect={activeScreen.aspect}
-                      plateCode={`${project.index}-${activeScreen.variant}`}
-                      label={activeScreen.title}
-                      shipTag={project.shipFormat.split("·")[0]?.trim()}
-                      imageSrc={activeScreen.imageSrc}
-                      variant={activeScreen.variant}
-                    />
-                    <figcaption className="mt-2.5 flex flex-col gap-1 border-t border-ink/10 pt-2.5 sm:flex-row sm:items-baseline sm:gap-3">
-                      <span className="shrink-0 font-mono text-[10.5px] text-accent">
-                        {activeScreen.figure}
-                      </span>
-                      <span className="text-[13px] font-medium text-ink">
-                        {activeScreen.title}
-                      </span>
-                      <span className="text-[12.5px] text-ink-secondary">
-                        — {activeScreen.caption}
-                      </span>
-                    </figcaption>
-                  </figure>
-                </section>
-              ) : null}
+                <div className="space-y-8">
+                  {project.screens.map((scr) => (
+                    <figure key={scr.figure}>
+                      <EditorialPlate
+                        aspect={scr.aspect}
+                        label={`${project.title} — ${scr.title}`}
+                        imageSrc={scr.imageSrc}
+                      />
+                      <figcaption className="mt-2.5 flex flex-col gap-1 border-t border-ink/10 pt-2.5 sm:flex-row sm:items-baseline sm:gap-3">
+                        <span className="shrink-0 font-mono text-[10.5px] text-accent">
+                          {scr.figure}
+                        </span>
+                        <span className="text-[13px] font-medium text-ink">
+                          {scr.title}
+                        </span>
+                        <span className="text-[12.5px] text-ink-secondary">
+                          — {scr.caption}
+                        </span>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
 
               {/* 03. Role */}
               <section className="pt-6">
@@ -255,7 +227,7 @@ export function ProjectModal({
             </div>
 
             {/* Footer */}
-            <div className="flex shrink-0 flex-col gap-3 border-t border-ink/12 bg-obsidian/80 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div className="flex shrink-0 flex-col gap-3 border-t border-ink/12 bg-obsidian/85 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
               {project.demoUrl ? (
                 <a
                   href={project.demoUrl}
