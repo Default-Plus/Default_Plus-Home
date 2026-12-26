@@ -174,21 +174,21 @@ export function ProjectModal({
                   </p>
                 </header>
 
-                {/* 01. Overview */}
+                {/* Overview */}
                 <section className="border-b border-ink/12 py-6">
                   <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-accent">
-                    01 · Overview
+                    Overview
                   </p>
                   <p className="mt-3 text-[14.5px] leading-[1.8] text-ink/90">
                     {project.problem}
                   </p>
                 </section>
 
-                {/* 02. Screens — Continuous Scroll Gallery + Click-to-Zoom Lightbox */}
+                {/* Screens — Continuous Scroll Gallery + Click-to-Zoom Lightbox */}
                 <section className="border-b border-ink/12 py-6">
                   <div className="mb-5 flex items-baseline justify-between">
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-accent">
-                      02 · Screens
+                      Screens
                     </p>
                     <span className="font-mono text-[10px] text-ink-muted">
                       {String(project.screens.length).padStart(2, "0")} Views ·
@@ -220,7 +220,7 @@ export function ProjectModal({
                         </button>
                         <figcaption className="mt-2.5 flex flex-col gap-1 border-t border-ink/10 pt-2.5 sm:flex-row sm:items-baseline sm:gap-3">
                           <span className="shrink-0 font-mono text-[10.5px] text-accent">
-                            {scr.figure}
+                            FIG. {scr.figure}
                           </span>
                           <span className="text-[13px] font-medium text-ink">
                             {scr.title}
@@ -234,10 +234,10 @@ export function ProjectModal({
                   </div>
                 </section>
 
-                {/* 03. Role */}
+                {/* Role */}
                 <section className="pt-6">
                   <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-accent">
-                    03 · Role
+                    Role
                   </p>
                   <ul className="mt-3.5 divide-y divide-ink/10 border-t border-b border-ink/10">
                     {project.contributions.map((item, idx) => (
@@ -331,7 +331,7 @@ export function ProjectModal({
             </div>
 
             <p className="mt-4 text-center font-mono text-[11.5px] text-ink-secondary">
-              <span className="text-accent">{lightboxScreen.figure}</span> ·{" "}
+              <span className="text-accent">FIG. {lightboxScreen.figure}</span> ·{" "}
               <span className="text-ink">{lightboxScreen.title}</span> —{" "}
               {lightboxScreen.caption}
             </p>
