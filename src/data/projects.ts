@@ -96,7 +96,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "yeobaek",
     coverCaption: "메모 · 캘린더 · 투두 · 구글 드라이브 동기화",
-    coverImage: "/images/yeobaek-01.png",
+    coverImage: "/images/yeobaek-02.png",
     problem:
       "앱마다 흩어진 메모·일정·할 일을 하나로 묶었습니다. 회원가입과 구독 없이 오프라인에서 즉시 열리고, 내 구글 드라이브로 동기화됩니다.",
     contributions: [
@@ -107,18 +107,18 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "이야기 & 노트",
-        caption: "카테고리 탭과 인라인 체크리스트 기반 기록 화면",
+        title: "캘린더 & 연동 기록",
+        caption: "날짜별 기록과 일정을 한눈에 모아 보는 라이트 페이퍼 월간 뷰",
         aspect: "16/10",
-        imageSrc: "/images/yeobaek-01.png",
+        imageSrc: "/images/yeobaek-02.png",
         variant: 1,
       },
       {
         figure: "02",
-        title: "캘린더 & 연동 할 일",
-        caption: "날짜별 기록과 할 일을 한눈에 모아 보는 월간 뷰",
+        title: "방해 없는 글쓰기 에디터",
+        caption: "하얀 여백 위 인라인 체크리스트와 @날짜 트리거 기록 화면",
         aspect: "16/10",
-        imageSrc: "/images/yeobaek-02.png",
+        imageSrc: "/images/yeobaek-01.png",
         variant: 2,
       },
     ],
@@ -193,16 +193,16 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "냉장고 & 빠른 입력",
-        caption: "한 줄 등록, 원클릭 프리셋, D-day 임박순 식재료 목록",
+        title: "냉장고 & 장보기 연동",
+        caption: "소비기한 임박순 식재료 목록과 장보기 체크리스트 모바일 뷰",
         aspect: "16/10",
         imageSrc: "/images/chan-01.png",
         variant: 1,
       },
       {
         figure: "02",
-        title: "월간 소비 리포트",
-        caption: "소비 완료율과 폐기 내역을 집계하는 리포트 뷰",
+        title: "월간 식재료 소비 리포트",
+        caption: "소비 달성률·폐기 내역 집계와 실시간 재고 화면 연동",
         aspect: "16/10",
         imageSrc: "/images/chan-02.png",
         variant: 2,
@@ -236,11 +236,19 @@ export const PROJECTS: ProjectItem[] = [
     screens: [
       {
         figure: "01",
-        title: "집중 목표 · 80mm 영수증 · 사운드 믹서",
-        caption: "환경음 프리셋 조절과 영수증 출력이 한 화면에서 완결되는 구성",
+        title: "집중 목표 & 80mm 감열지 영수증",
+        caption: "오늘의 목표와 영감을 입력해 감열지 영수증으로 즉시 출력·저장",
         aspect: "16/10",
         imageSrc: "/images/receipt-01.png",
         variant: 1,
+      },
+      {
+        figure: "02",
+        title: "카페 편지 (Café Letter)",
+        caption: "짧은 안부와 기록을 감열지 편지 포맷으로 출력해 PNG로 간직",
+        aspect: "16/10",
+        imageSrc: "/images/receipt-02.png",
+        variant: 2,
       },
     ],
     demoUrl: "https://cafe-de-receipt.vercel.app",

@@ -284,7 +284,7 @@ export function EditorialPlate({
           alt={label}
           fill
           sizes="(max-width: 1024px) 100vw, 680px"
-          className="object-cover object-top"
+          className="object-cover object-center"
         />
       ) : (
         <div className="obsidian-grid relative flex h-full w-full flex-col justify-between overflow-hidden">
