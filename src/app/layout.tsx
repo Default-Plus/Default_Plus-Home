@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image-v2.png",
         width: 1200,
         height: 630,
         alt: "Default_Plus — Web · UI · AI Portfolio",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Default_Plus",
     description: "쓰고, 디자인하고, 구현합니다.",
-    images: ["/og-image.png"],
+    images: ["/og-image-v2.png"],
   },
 };
 
