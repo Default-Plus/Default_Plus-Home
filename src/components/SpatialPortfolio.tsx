@@ -50,6 +50,8 @@ export function SpatialPortfolio() {
   const [paused3D, setPaused3D] = useState(false);
   const [seoulTime, setSeoulTime] = useState("");
   const touchStartYRef = useRef<number | null>(null);
+  const lastTransitionAtRef = useRef(0);
+  const lastInnerScrollAtRef = useRef(0);
   const prefersReduced = useReducedMotion();
 
   const syncHash = useCallback((nextHash: string) => {
@@ -89,6 +91,7 @@ export function SpatialPortfolio() {
 
   const handleSetView = useCallback(
     (nextView: SpatialView) => {
+      lastTransitionAtRef.current = Date.now();
       setView(nextView);
       setSelectedProject(null);
       syncHash(`#${nextView}`);
@@ -130,13 +133,44 @@ export function SpatialPortfolio() {
     [syncHash]
   );
 
-  // One-way natural entry: wheel down or swipe up on Home opens Works
+  // Bidirectional natural wheel / swipe navigation:
+  // - Home: wheel down / swipe up -> Works
+  // - Works / About / Contact (at top of inner scroll): wheel up / swipe down -> Home
   useEffect(() => {
-    if (view !== "home" || selectedProject !== null) return;
+    if (selectedProject !== null) return;
+
+    const isInnerScrollAtTop = () => {
+      const scrollers = document.querySelectorAll<HTMLElement>(".obsidian-scroll");
+      for (const el of scrollers) {
+        if (el.scrollTop > 1) return false;
+      }
+      return true;
+    };
+
+    const handleInnerScroll = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.classList?.contains("obsidian-scroll")) {
+        lastInnerScrollAtRef.current = Date.now();
+      }
+    };
 
     const handleWheel = (event: WheelEvent) => {
-      if (event.deltaY > 28) {
-        handleSetView("works");
+      const now = Date.now();
+      if (now - lastTransitionAtRef.current < 450) return;
+
+      if (view === "home") {
+        if (event.deltaY > 28) {
+          handleSetView("works");
+        }
+        return;
+      }
+
+      if (
+        event.deltaY < -36 &&
+        now - lastInnerScrollAtRef.current > 300 &&
+        isInnerScrollAtTop()
+      ) {
+        handleSetView("home");
       }
     };
 
@@ -153,15 +187,29 @@ export function SpatialPortfolio() {
       }
       const dy = touchStartYRef.current - event.changedTouches[0].clientY;
       touchStartYRef.current = null;
-      if (dy > 52) {
-        handleSetView("works");
+
+      const now = Date.now();
+      if (now - lastTransitionAtRef.current < 450) return;
+
+      if (view === "home") {
+        if (dy > 52) {
+          handleSetView("works");
+        }
+      } else if (
+        dy < -60 &&
+        now - lastInnerScrollAtRef.current > 300 &&
+        isInnerScrollAtTop()
+      ) {
+        handleSetView("home");
       }
     };
 
+    window.addEventListener("scroll", handleInnerScroll, true);
     window.addEventListener("wheel", handleWheel, { passive: true });
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     window.addEventListener("touchend", handleTouchEnd, { passive: true });
     return () => {
+      window.removeEventListener("scroll", handleInnerScroll, true);
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchend", handleTouchEnd);
