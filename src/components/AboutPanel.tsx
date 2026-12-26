@@ -1,11 +1,16 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { SERVICES } from "@/data/site";
 
-export function AboutPanel() {
+interface AboutPanelProps {
+  onOpenContact: () => void;
+}
+
+export function AboutPanel({ onOpenContact }: AboutPanelProps) {
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-end px-4 pb-24 pt-24 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
-      <div className="pointer-events-auto obsidian-scroll max-h-[66dvh] w-full max-w-[540px] overflow-y-auto border border-ink/14 bg-obsidian/74 p-6 backdrop-blur-md sm:p-8">
+    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-end px-4 pb-6 pt-20 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
+      <div className="pointer-events-auto obsidian-scroll select-text max-h-[calc(100dvh-108px)] w-full max-w-[540px] overflow-y-auto border border-ink/14 bg-obsidian/78 p-6 backdrop-blur-md sm:max-h-[68dvh] sm:p-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
           About · Default_Plus
         </p>
@@ -37,6 +42,20 @@ export function AboutPanel() {
               </p>
             </div>
           ))}
+        </div>
+
+        <div className="mt-6 flex items-center justify-between">
+          <span className="font-mono text-[10.5px] text-ink-muted">
+            프로젝트 · 협업 문의
+          </span>
+          <button
+            type="button"
+            onClick={onOpenContact}
+            className="group inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-accent transition-opacity hover:opacity-80"
+          >
+            <span>Contact</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </button>
         </div>
       </div>
     </div>

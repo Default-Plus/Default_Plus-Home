@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { ProjectItem } from "@/data/projects";
 import { EditorialPlate } from "./EditorialPlate";
@@ -12,11 +13,12 @@ interface WorksPanelProps {
 
 export function WorksPanel({ projects, onSelectProject }: WorksPanelProps) {
   const [hoveredIdx, setHoveredIdx] = useState(0);
+  const prefersReduced = useReducedMotion();
   const activeProject = projects[hoveredIdx] ?? projects[0];
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-end px-4 pb-24 pt-24 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
-      {/* Left Floating Preview Card (Desktop) */}
+    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-end px-4 pb-6 pt-20 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
+      {/* Left Floating Preview Card (Desktop xl+) */}
       {activeProject ? (
         <div className="pointer-events-auto mr-auto ml-20 hidden w-[390px] flex-col border border-ink/14 bg-obsidian/74 p-4 backdrop-blur-md xl:flex">
           <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
@@ -31,15 +33,22 @@ export function WorksPanel({ projects, onSelectProject }: WorksPanelProps) {
             onClick={() => onSelectProject(activeProject)}
             className="group block w-full cursor-pointer text-left"
           >
-            <EditorialPlate
-              theme={activeProject.plateTheme}
-              aspect="16/10"
-              plateCode={`PLATE ${activeProject.index}`}
-              label={activeProject.coverCaption}
-              shipTag={activeProject.shipFormat.split("·")[0]?.trim()}
-              imageSrc={activeProject.coverImage}
-              compact
-            />
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeProject.id}
+                initial={{ opacity: prefersReduced ? 1 : 0.35 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: prefersReduced ? 1 : 0.35 }}
+                transition={{ duration: prefersReduced ? 0 : 0.16 }}
+              >
+                <EditorialPlate
+                  aspect="16/10"
+                  label={`${activeProject.title} — ${activeProject.coverCaption}`}
+                  imageSrc={activeProject.coverImage}
+                  priority={hoveredIdx === 0}
+                />
+              </motion.div>
+            </AnimatePresence>
           </button>
 
           <div className="mt-3.5 flex items-center justify-between border-t border-ink/12 pt-3 font-mono text-[11px]">
@@ -66,7 +75,7 @@ export function WorksPanel({ projects, onSelectProject }: WorksPanelProps) {
       ) : null}
 
       {/* Right-Aligned Translucent Scrollable Project List */}
-      <div className="pointer-events-auto flex max-h-[64dvh] w-full max-w-[580px] flex-col border border-ink/14 bg-obsidian/72 backdrop-blur-md sm:max-h-[68dvh]">
+      <div className="pointer-events-auto flex max-h-[calc(100dvh-108px)] w-full max-w-[600px] flex-col border border-ink/14 bg-obsidian/76 backdrop-blur-md sm:max-h-[68dvh]">
         <div className="flex shrink-0 items-center justify-between border-b border-ink/12 px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em]">
           <span className="text-accent">
             Works · {String(projects.length).padStart(2, "0")}
@@ -89,43 +98,55 @@ export function WorksPanel({ projects, onSelectProject }: WorksPanelProps) {
                   onMouseEnter={() => setHoveredIdx(idx)}
                   onFocus={() => setHoveredIdx(idx)}
                   onClick={() => onSelectProject(project)}
-                  className={`block w-full cursor-pointer px-5 py-4 text-left transition-colors sm:px-6 sm:py-5 ${
+                  className={`flex w-full cursor-pointer items-center gap-4 px-4 py-3.5 text-left transition-colors sm:px-6 sm:py-4.5 ${
                     isHovered ? "bg-ink/[0.06]" : "hover:bg-ink/[0.04]"
                   }`}
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-baseline gap-3">
-                      <span
-                        className={`font-mono text-[11.5px] tabular-nums ${
-                          isHovered ? "text-accent" : "text-ink-muted"
-                        }`}
-                      >
-                        {project.index}
-                      </span>
-                      <span
-                        className={`text-[19px] tracking-[-0.025em] text-ink sm:text-[22px] ${
-                          isKoreanTitle
-                            ? "font-serif-kr font-normal"
-                            : "font-semibold"
-                        }`}
-                      >
-                        {project.title}
-                      </span>
-                      {isKoreanTitle ? (
-                        <span className="font-display-en text-[18px] italic text-ink-secondary">
-                          {project.titleEn}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <span className="font-mono text-[10.5px] text-ink-muted">
-                      {project.shipFormat.split("·")[0]?.trim()}
-                    </span>
+                  {/* Responsive Mini Thumbnail for Mobile & <xl Screens */}
+                  <div className="w-[96px] shrink-0 sm:w-[120px] xl:hidden">
+                    <EditorialPlate
+                      aspect="16/10"
+                      label={project.title}
+                      imageSrc={project.coverImage}
+                      priority={idx < 2}
+                    />
                   </div>
 
-                  <p className="mt-1.5 pl-7 text-[13px] leading-[1.6] text-ink-secondary sm:text-[13.5px]">
-                    {project.summary}
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex min-w-0 items-baseline gap-2.5 sm:gap-3">
+                        <span
+                          className={`shrink-0 font-mono text-[11px] tabular-nums ${
+                            isHovered ? "text-accent" : "text-ink-muted"
+                          }`}
+                        >
+                          {project.index}
+                        </span>
+                        <span
+                          className={`truncate text-[17px] tracking-[-0.025em] text-ink sm:text-[21px] ${
+                            isKoreanTitle
+                              ? "font-serif-kr font-normal"
+                              : "font-semibold"
+                          }`}
+                        >
+                          {project.title}
+                        </span>
+                        {isKoreanTitle ? (
+                          <span className="hidden font-display-en text-[17px] italic text-ink-secondary sm:inline">
+                            {project.titleEn}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <span className="hidden shrink-0 font-mono text-[10.5px] text-ink-muted sm:inline">
+                        {project.shipFormat.split("·")[0]?.trim()}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 line-clamp-2 text-[12.5px] leading-[1.55] text-ink-secondary sm:mt-1.5 sm:pl-7 sm:text-[13.5px]">
+                      {project.summary}
+                    </p>
+                  </div>
                 </button>
               </li>
             );

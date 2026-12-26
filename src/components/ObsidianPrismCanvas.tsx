@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ObsidianPrismCanvasProps {
   dimmed: boolean;
@@ -87,19 +87,15 @@ const FRAGMENT_SHADER = `
     float y = rd.y * 0.5 + 0.5;
     vec3 base = mix(vec3(0.025, 0.030, 0.038), vec3(0.095, 0.110, 0.135), y);
 
-    // Primary crisp ice-silver softbox
     float key = smoothstep(0.60, 0.96, dot(rd, normalize(vec3(0.64, 0.58, 0.50))));
     base += vec3(0.84, 0.90, 0.99) * key * 1.55;
 
-    // Secondary understated warm champagne rim strip
     float rim = smoothstep(0.74, 0.98, dot(rd, normalize(vec3(-0.78, 0.30, -0.46))));
     base += vec3(0.92, 0.82, 0.68) * rim * 1.15;
 
-    // Subtle top architectural studio light bar
     float overhead = smoothstep(0.82, 0.99, dot(rd, normalize(vec3(0.05, 0.95, 0.22))));
     base += vec3(0.75, 0.80, 0.90) * overhead * 0.95;
 
-    // Horizon sheen band
     float horizon = exp(-abs(rd.y - 0.04) * 16.0);
     base += vec3(0.18, 0.21, 0.26) * horizon;
     return base;
@@ -108,7 +104,6 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
 
-    // Deep obsidian studio backdrop with delicate radial studio aura
     vec2 lightCenter = vec2(0.06 - u_shift * 0.24, 0.02) + u_mouse * 0.08;
     vec3 bg = vec3(0.031, 0.035, 0.047)
       + vec3(0.038, 0.048, 0.068) * exp(-length(uv - lightCenter) * 1.85)
@@ -140,14 +135,12 @@ const FRAGMENT_SHADER = `
       float ndv = max(dot(n, v), 0.0);
       float fresnel = pow(1.0 - ndv, 3.3);
 
-      // Subtle chromatic glass dispersion across RGB reflection vectors
       float disp = matId > 1.5 ? 0.028 : 0.018;
       vec3 envR = studioEnv(normalize(r + vec3(disp, 0.005, 0.0)));
       vec3 envG = studioEnv(r);
       vec3 envB = studioEnv(normalize(r - vec3(disp, 0.005, 0.0)));
       vec3 glassRefl = vec3(envR.r, envG.g, envB.b);
 
-      // Subtle internal refraction glow
       vec3 refr = refract(rd, n, 0.82);
       vec3 refrCol = studioEnv(refr) * 0.42;
 
@@ -157,20 +150,16 @@ const FRAGMENT_SHADER = `
 
       col = mix(coreTint + refrCol, glassRefl, 0.36 + 0.64 * fresnel);
 
-      // Crisp specular highlight on chamfered prism bevels
       vec3 halfVec = normalize(normalize(vec3(0.6, 0.65, 0.5)) + v);
       float spec = pow(max(dot(n, halfVec), 0.0), 48.0);
       col += (matId > 1.5 ? vec3(0.92, 0.84, 0.72) : vec3(0.84, 0.90, 0.98)) * spec * 0.75;
 
-      // Grazing rim luminosity
       col += (matId > 1.5 ? vec3(0.88, 0.78, 0.62) : vec3(0.76, 0.84, 0.96)) * pow(fresnel, 2.2) * 0.42;
     }
 
-    // Filmic ACES-like compression
     col = col / (col + vec3(0.84));
     col = pow(col, vec3(0.92));
 
-    // Smooth dim when right-side panels are open
     col *= (1.0 - u_dim * 0.40);
 
     gl_FragColor = vec4(col, 1.0);
@@ -185,12 +174,15 @@ export function ObsidianPrismCanvas({
 }: ObsidianPrismCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef({ dimmed, shiftedLeft, paused, interactive });
+  const wakeRef = useRef<(() => void) | null>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     stateRef.current = { dimmed, shiftedLeft, paused, interactive };
     if (!interactive && canvasRef.current) {
       canvasRef.current.style.cursor = "default";
     }
+    wakeRef.current?.();
   }, [dimmed, shiftedLeft, paused, interactive]);
 
   useEffect(() => {
@@ -202,7 +194,10 @@ export function ObsidianPrismCanvas({
       alpha: false,
       powerPreference: "high-performance",
     });
-    if (!gl) return;
+    if (!gl) {
+      setWebglUnavailable(true);
+      return;
+    }
 
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -218,7 +213,10 @@ export function ObsidianPrismCanvas({
 
     const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
     const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vs || !fs) return;
+    if (!vs || !fs) {
+      setWebglUnavailable(true);
+      return;
+    }
 
     const program = gl.createProgram();
     if (!program) return;
@@ -265,8 +263,20 @@ export function ObsidianPrismCanvas({
     let elapsed = 0;
     let lastNow = performance.now();
     let rafId = 0;
+    let needsDraw = true;
 
     const clampPitch = (val: number) => Math.max(-1.25, Math.min(1.25, val));
+
+    const scheduleFrame = () => {
+      if (rafId !== 0 || document.hidden) return;
+      lastNow = performance.now();
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    wakeRef.current = () => {
+      needsDraw = true;
+      scheduleFrame();
+    };
 
     const updateCursor = (clientX: number, clientY: number) => {
       if (!stateRef.current.interactive) {
@@ -293,12 +303,15 @@ export function ObsidianPrismCanvas({
       lastClientY = event.clientY;
       velYaw = 0;
       velPitch = 0;
+      document.body.style.userSelect = "none";
       try {
         canvas.setPointerCapture(event.pointerId);
       } catch {
         // Ignore if pointer capture is unavailable
       }
       canvas.style.cursor = "grabbing";
+      needsDraw = true;
+      scheduleFrame();
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -311,6 +324,7 @@ export function ObsidianPrismCanvas({
         if (!stateRef.current.interactive) {
           isDragging = false;
           activePointerId = null;
+          document.body.style.userSelect = "";
           canvas.style.cursor = "default";
           return;
         }
@@ -330,11 +344,14 @@ export function ObsidianPrismCanvas({
       } else {
         updateCursor(event.clientX, event.clientY);
       }
+      needsDraw = true;
+      scheduleFrame();
     };
 
     const endDrag = (event: PointerEvent) => {
       if (!isDragging || event.pointerId !== activePointerId) return;
       isDragging = false;
+      document.body.style.userSelect = "";
       try {
         if (canvas.hasPointerCapture(event.pointerId)) {
           canvas.releasePointerCapture(event.pointerId);
@@ -344,6 +361,8 @@ export function ObsidianPrismCanvas({
       }
       activePointerId = null;
       updateCursor(event.clientX, event.clientY);
+      needsDraw = true;
+      scheduleFrame();
     };
 
     const handlePointerLeave = () => {
@@ -352,6 +371,25 @@ export function ObsidianPrismCanvas({
       if (!isDragging) {
         canvas.style.cursor = "default";
       }
+      needsDraw = true;
+      scheduleFrame();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId !== 0) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        needsDraw = true;
+        scheduleFrame();
+      }
+    };
+
+    const handleResize = () => {
+      needsDraw = true;
+      scheduleFrame();
     };
 
     canvas.addEventListener("pointerdown", handlePointerDown);
@@ -361,22 +399,33 @@ export function ObsidianPrismCanvas({
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
     window.addEventListener("pointerleave", handlePointerLeave);
+    window.addEventListener("resize", handleResize);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const renderFrame = (now: number) => {
-      rafId = window.requestAnimationFrame(renderFrame);
+      rafId = 0;
+      if (document.hidden) return;
+
       const dt = Math.min((now - lastNow) * 0.001, 0.05);
       lastNow = now;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       const width = Math.floor(canvas.clientWidth * dpr);
       const height = Math.floor(canvas.clientHeight * dpr);
-      if (width > 0 && height > 0 && (canvas.width !== width || canvas.height !== height)) {
+      if (
+        width > 0 &&
+        height > 0 &&
+        (canvas.width !== width || canvas.height !== height)
+      ) {
         canvas.width = width;
         canvas.height = height;
         gl.viewport(0, 0, width, height);
+        needsDraw = true;
       }
 
-      if (!stateRef.current.paused && !prefersReduced && !isDragging) {
+      const isAnimatingTime =
+        !stateRef.current.paused && !prefersReduced && !isDragging;
+      if (isAnimatingTime) {
         elapsed += dt;
       }
 
@@ -391,9 +440,10 @@ export function ObsidianPrismCanvas({
         if (Math.abs(velYaw) < 0.0001) velYaw = 0;
         if (Math.abs(velPitch) < 0.0001) velPitch = 0;
 
-        // Gently settle extreme pitch tilt back toward balanced horizon when idle
         if (Math.abs(velPitch) < 0.001 && Math.abs(targetPitch) > 0.72) {
-          targetPitch += (Math.sign(targetPitch) * 0.72 - targetPitch) * Math.min(1, dt * 1.4);
+          targetPitch +=
+            (Math.sign(targetPitch) * 0.72 - targetPitch) *
+            Math.min(1, dt * 1.4);
         }
       }
 
@@ -417,23 +467,57 @@ export function ObsidianPrismCanvas({
       gl.uniform1f(uDim, curDim);
       gl.uniform1f(uShift, curShift);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+      needsDraw = false;
+
+      // Sleep GPU completely when paused/reduced-motion & all easing has settled
+      const stillSettling =
+        isDragging ||
+        Math.abs(velYaw) > 0.0001 ||
+        Math.abs(velPitch) > 0.0001 ||
+        Math.abs(targetYaw - dragYaw) > 0.0008 ||
+        Math.abs(targetPitch - dragPitch) > 0.0008 ||
+        Math.abs(targetX - mx) > 0.001 ||
+        Math.abs(targetY - my) > 0.001 ||
+        Math.abs(goalDim - curDim) > 0.002 ||
+        Math.abs(goalShift - curShift) > 0.002;
+
+      if (isAnimatingTime || stillSettling || needsDraw) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
     };
 
-    rafId = window.requestAnimationFrame(renderFrame);
+    scheduleFrame();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      wakeRef.current = null;
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      document.body.style.userSelect = "";
       canvas.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", endDrag);
       window.removeEventListener("pointercancel", endDrag);
       window.removeEventListener("pointerleave", handlePointerLeave);
+      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
   }, []);
+
+  if (webglUnavailable) {
+    return (
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 h-full w-full bg-obsidian"
+        style={{
+          background:
+            "radial-gradient(circle at 52% 48%, rgba(200,212,230,0.14) 0%, rgba(216,195,165,0.05) 32%, #08090C 68%)",
+        }}
+      />
+    );
+  }
 
   return (
     <canvas

@@ -18,6 +18,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://default-plus-home.vercel.app"),
   title: "Default_Plus",
   description: "쓰고, 디자인하고, 구현합니다. 웹과 AI 도구 포트폴리오.",
   openGraph: {
@@ -25,6 +26,20 @@ export const metadata: Metadata = {
     description: "쓰고, 디자인하고, 구현합니다.",
     type: "website",
     locale: "ko_KR",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Default_Plus — Web · UI · AI Portfolio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Default_Plus",
+    description: "쓰고, 디자인하고, 구현합니다.",
+    images: ["/og-image.png"],
   },
 };
 

@@ -56,7 +56,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "penbridge",
     coverCaption: "120Hz 저지연 스트리밍 · 필압·틸트 · QR 무설치 연동",
-    coverImage: "/images/penbridge-01.png",
+    coverImage: "/images/penbridge-01.webp",
     problem:
       "태블릿을 PC의 액정 타블렛 겸 보조모니터로 쓰기 위해 만든 1.47MB 초경량 브리지입니다. 별도 앱 설치 없이 iPad QR 스캔이나 USB 연결만으로 120Hz 화면과 펜 필압·틸트가 바로 동작합니다.",
     contributions: [
@@ -70,7 +70,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "PC ↔ 태블릿 120Hz 액정 타블렛 연동",
         caption: "Windows 확장 화면을 태블릿으로 실시간 전송하고 스타일러스 필압·호버를 1:1 반영",
         aspect: "16/10",
-        imageSrc: "/images/penbridge-01.png",
+        imageSrc: "/images/penbridge-01.webp",
         variant: 1,
       },
       {
@@ -78,7 +78,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "태블릿 플로팅 HUD & 1.47MB 트레이 호스트",
         caption: "120fps 상태·모니터 전환·제스처 HUD와 Windows 트레이 설정 UI",
         aspect: "16/10",
-        imageSrc: "/images/penbridge-02.png",
+        imageSrc: "/images/penbridge-02.webp",
         variant: 2,
       },
       {
@@ -86,7 +86,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "iPad · 브라우저 무설치 QR 연결",
         caption: "별도 앱 설치 없이 내장 오프라인 QR 스캔만으로 Safari 120Hz 즉시 연결",
         aspect: "16/10",
-        imageSrc: "/images/penbridge-03.png",
+        imageSrc: "/images/penbridge-03.webp",
         variant: 3,
       },
     ],
@@ -107,7 +107,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "yeobaek",
     coverCaption: "메모 · 캘린더 · 투두 · 구글 드라이브 동기화",
-    coverImage: "/images/yeobaek-02.png",
+    coverImage: "/images/yeobaek-02.webp",
     problem:
       "앱마다 흩어진 메모·일정·할 일을 하나로 묶었습니다. 회원가입과 구독 없이 오프라인에서 즉시 열리고, 내 구글 드라이브로 동기화됩니다.",
     contributions: [
@@ -121,7 +121,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "캘린더 & 연동 기록",
         caption: "날짜별 기록과 일정을 한눈에 모아 보는 라이트 페이퍼 월간 뷰",
         aspect: "16/10",
-        imageSrc: "/images/yeobaek-02.png",
+        imageSrc: "/images/yeobaek-02.webp",
         variant: 1,
       },
       {
@@ -129,7 +129,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "방해 없는 글쓰기 에디터",
         caption: "하얀 여백 위 인라인 체크리스트와 @날짜 트리거 기록 화면",
         aspect: "16/10",
-        imageSrc: "/images/yeobaek-01.png",
+        imageSrc: "/images/yeobaek-01.webp",
         variant: 2,
       },
     ],
@@ -150,7 +150,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "sem",
     coverCaption: "‘어제 초밥 1.8만’ 한 줄 자동 분류 & 소비 캘린더",
-    coverImage: "/images/sem-01.png",
+    coverImage: "/images/sem-01.webp",
     problem:
       "날짜와 항목을 일일이 고르는 입력 과정을 줄였습니다. ‘어제 초밥 1.8만’처럼 한 줄만 적으면 자동 분류되어 소비 캘린더에 정리됩니다.",
     contributions: [
@@ -164,7 +164,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "3초 입력 & 월간 대시보드",
         caption: "자연어 한 줄 입력과 일별·카테고리별 지출 차트",
         aspect: "16/10",
-        imageSrc: "/images/sem-01.png",
+        imageSrc: "/images/sem-01.webp",
         variant: 1,
       },
       {
@@ -172,7 +172,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "소비 캘린더",
         caption: "날짜별 수입·지출과 무지출 데이를 한눈에 확인",
         aspect: "16/10",
-        imageSrc: "/images/sem-02.png",
+        imageSrc: "/images/sem-02.webp",
         variant: 2,
       },
     ],
@@ -193,7 +193,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "chan",
     coverCaption: "‘우유 5일’ 한 줄 등록 & 냉장고–장보기 순환",
-    coverImage: "/images/chan-01.png",
+    coverImage: "/images/chan-01.webp",
     problem:
       "냉장고 속 식재료 폐기와 장보기 누락을 줄이기 위한 도구입니다. ‘우유 5일’처럼 한 줄로 등록하고, 다 먹은 재료는 바로 장보기 목록으로 넘깁니다.",
     contributions: [
@@ -207,7 +207,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "냉장고 & 장보기 연동",
         caption: "소비기한 임박순 식재료 목록과 장보기 체크리스트 모바일 뷰",
         aspect: "16/10",
-        imageSrc: "/images/chan-01.png",
+        imageSrc: "/images/chan-01.webp",
         variant: 1,
       },
       {
@@ -215,7 +215,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "월간 식재료 소비 리포트",
         caption: "소비 달성률·폐기 내역 집계와 실시간 재고 화면 연동",
         aspect: "16/10",
-        imageSrc: "/images/chan-02.png",
+        imageSrc: "/images/chan-02.webp",
         variant: 2,
       },
     ],
@@ -236,7 +236,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "receipt",
     coverCaption: "환경음 믹싱 · 집중 타이머 · 영수증 출력",
-    coverImage: "/images/receipt-01.png",
+    coverImage: "/images/receipt-01.webp",
     problem:
       "카페 환경음을 직접 섞어 들으며 집중하고, 세션이 끝나면 그 시간을 한 장의 영수증 이미지로 남기는 독립형 웹입니다.",
     contributions: [
@@ -250,7 +250,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "집중 목표 & 80mm 감열지 영수증",
         caption: "오늘의 목표와 영감을 입력해 감열지 영수증으로 즉시 출력·저장",
         aspect: "16/10",
-        imageSrc: "/images/receipt-01.png",
+        imageSrc: "/images/receipt-01.webp",
         variant: 1,
       },
       {
@@ -258,7 +258,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "카페 편지 (Café Letter)",
         caption: "짧은 안부와 기록을 감열지 편지 포맷으로 출력해 PNG로 간직",
         aspect: "16/10",
-        imageSrc: "/images/receipt-02.png",
+        imageSrc: "/images/receipt-02.webp",
         variant: 2,
       },
     ],
@@ -279,7 +279,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "bowone",
     coverCaption: "작품 중심 미니멀 전시 레이아웃 리뉴얼",
-    coverImage: "/images/bowone-01.png",
+    coverImage: "/images/bowone-01.webp",
     problem:
       "3D 작업물이 기존 틀에 가려지지 않도록 장식을 비우고, 작품의 비율과 탐색 흐름 중심으로 전면 리뉴얼했습니다.",
     contributions: [
@@ -293,7 +293,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "전시 메인",
         caption: "대표 작업물이 화면 전체를 채우는 진입 화면",
         aspect: "16/10",
-        imageSrc: "/images/bowone-01.png",
+        imageSrc: "/images/bowone-01.webp",
         variant: 1,
       },
       {
@@ -301,7 +301,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "분야별 작품 아카이브",
         caption: "분야 인덱스·세부 필터·검색이 연동된 포트폴리오 목록",
         aspect: "16/10",
-        imageSrc: "/images/bowone-02.png",
+        imageSrc: "/images/bowone-02.webp",
         variant: 2,
       },
     ],
@@ -322,7 +322,7 @@ export const PROJECTS: ProjectItem[] = [
     aspect: "16/10",
     plateTheme: "archive",
     coverCaption: "채널 기록 맥락 검색 & 원본 출처 제시",
-    coverImage: "/images/archive-cat-01.png",
+    coverImage: "/images/archive-cat-01.webp",
     problem:
       "메신저 채널에 묻힌 링크와 논의를 일상 문장으로 질문해 원래 출처와 함께 다시 찾는 검색 봇입니다.",
     contributions: [
@@ -336,7 +336,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "대화형 출처 검색",
         caption: "일상 질문으로 과거 채널 기록을 찾고 원본 출처까지 제시",
         aspect: "16/10",
-        imageSrc: "/images/archive-cat-01.png",
+        imageSrc: "/images/archive-cat-01.webp",
         variant: 1,
       },
       {
@@ -344,7 +344,7 @@ export const PROJECTS: ProjectItem[] = [
         title: "채널 자동 인덱싱",
         caption: "메시지·링크를 별도 정리 없이 영구 아카이브로 축적",
         aspect: "16/10",
-        imageSrc: "/images/archive-cat-02.png",
+        imageSrc: "/images/archive-cat-02.webp",
         variant: 2,
       },
     ],

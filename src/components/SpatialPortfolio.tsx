@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PROJECTS, type ProjectItem } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
 import { AboutPanel } from "./AboutPanel";
 import { ContactPanel } from "./ContactPanel";
+import { DefaultPlusSignature } from "./DefaultPlusSignature";
 import { ObsidianPrismCanvas } from "./ObsidianPrismCanvas";
 import { ProjectModal } from "./ProjectModal";
 import { WorksPanel } from "./WorksPanel";
-import { DefaultPlusSignature } from "./DefaultPlusSignature";
 
 type SpatialView = "home" | "works" | "about" | "contact";
 
@@ -21,12 +21,25 @@ const NAV_ITEMS: { id: SpatialView; label: string }[] = [
   { id: "contact", label: "Contact" },
 ];
 
-function parseHashToView(hash: string): SpatialView {
-  const clean = hash.replace("#", "").toLowerCase();
-  if (clean === "works" || clean === "projects") return "works";
-  if (clean === "about") return "about";
-  if (clean === "contact") return "contact";
-  return "home";
+function parseHashState(hash: string): {
+  view: SpatialView;
+  project: ProjectItem | null;
+} {
+  const clean = hash.replace(/^#/, "").trim().toLowerCase();
+  if (!clean || clean === "home") {
+    return { view: "home", project: null };
+  }
+  if (clean.startsWith("works/") || clean.startsWith("projects/")) {
+    const slug = clean.split("/")[1];
+    const found = PROJECTS.find((p) => p.id.toLowerCase() === slug) ?? null;
+    return { view: "works", project: found };
+  }
+  if (clean === "works" || clean === "projects") {
+    return { view: "works", project: null };
+  }
+  if (clean === "about") return { view: "about", project: null };
+  if (clean === "contact") return { view: "contact", project: null };
+  return { view: "home", project: null };
 }
 
 export function SpatialPortfolio() {
@@ -36,16 +49,24 @@ export function SpatialPortfolio() {
   );
   const [paused3D, setPaused3D] = useState(false);
   const [seoulTime, setSeoulTime] = useState("");
+  const touchStartYRef = useRef<number | null>(null);
   const prefersReduced = useReducedMotion();
 
+  const syncHash = useCallback((nextHash: string) => {
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, "", nextHash);
+    }
+  }, []);
+
   useEffect(() => {
-    setView(parseHashToView(window.location.hash));
-    const onHashChange = () => {
-      setView(parseHashToView(window.location.hash));
-      setSelectedProject(null);
+    const applyHash = () => {
+      const parsed = parseHashState(window.location.hash);
+      setView(parsed.view);
+      setSelectedProject(parsed.project);
     };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    return () => window.removeEventListener("hashchange", applyHash);
   }, []);
 
   useEffect(() => {
@@ -66,29 +87,89 @@ export function SpatialPortfolio() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const handleSetView = useCallback((nextView: SpatialView) => {
-    setView(nextView);
-    setSelectedProject(null);
-    if (window.location.hash !== `#${nextView}`) {
-      window.history.replaceState(null, "", `#${nextView}`);
-    }
-  }, []);
+  const handleSetView = useCallback(
+    (nextView: SpatialView) => {
+      setView(nextView);
+      setSelectedProject(null);
+      syncHash(`#${nextView}`);
+    },
+    [syncHash]
+  );
 
-  const handleNavigateModal = useCallback((direction: "prev" | "next") => {
-    setSelectedProject((current) => {
-      if (!current) return null;
-      const idx = PROJECTS.findIndex((p) => p.id === current.id);
-      if (idx === -1) return null;
-      const nextIdx =
-        direction === "next"
-          ? (idx + 1) % PROJECTS.length
-          : (idx - 1 + PROJECTS.length) % PROJECTS.length;
-      return PROJECTS[nextIdx];
-    });
-  }, []);
+  const handleSelectProject = useCallback(
+    (project: ProjectItem) => {
+      setView("works");
+      setSelectedProject(project);
+      syncHash(`#works/${project.id}`);
+    },
+    [syncHash]
+  );
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedProject(null);
+    syncHash(`#${view}`);
+  }, [syncHash, view]);
+
+  const handleNavigateModal = useCallback(
+    (direction: "prev" | "next") => {
+      setSelectedProject((current) => {
+        if (!current) return null;
+        const idx = PROJECTS.findIndex((p) => p.id === current.id);
+        if (idx === -1) return null;
+        const nextIdx =
+          direction === "next"
+            ? (idx + 1) % PROJECTS.length
+            : (idx - 1 + PROJECTS.length) % PROJECTS.length;
+        const nextProject = PROJECTS[nextIdx];
+        if (nextProject) {
+          syncHash(`#works/${nextProject.id}`);
+        }
+        return nextProject ?? null;
+      });
+    },
+    [syncHash]
+  );
+
+  // One-way natural entry: wheel down or swipe up on Home opens Works
+  useEffect(() => {
+    if (view !== "home" || selectedProject !== null) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.deltaY > 28) {
+        handleSetView("works");
+      }
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 1) {
+        touchStartYRef.current = event.touches[0].clientY;
+      }
+    };
+
+    const handleTouchEnd = (event: TouchEvent) => {
+      if (touchStartYRef.current === null || event.changedTouches.length !== 1) {
+        touchStartYRef.current = null;
+        return;
+      }
+      const dy = touchStartYRef.current - event.changedTouches[0].clientY;
+      touchStartYRef.current = null;
+      if (dy > 52) {
+        handleSetView("works");
+      }
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: true });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [view, selectedProject, handleSetView]);
 
   return (
-    <div className="relative h-dvh w-screen overflow-hidden bg-obsidian text-ink select-none">
+    <div className="relative h-dvh w-screen overflow-hidden bg-obsidian text-ink">
       {/* Persistent Full-Viewport 3D Obsidian Glass Prism */}
       <ObsidianPrismCanvas
         dimmed={view !== "home" || selectedProject !== null}
@@ -107,42 +188,44 @@ export function SpatialPortfolio() {
         }}
       />
 
-      {/* 1. TOP-LEFT: Vertical Spatial Navigation */}
+      {/* 1. NAVIGATION: Clean Horizontal Top Row on Mobile, Iconic Vertical Left Rail on Desktop */}
       <nav
         aria-label="탐색"
-        className="fixed left-5 top-5 z-30 flex flex-col gap-2.5 sm:left-8 sm:top-8"
+        className="fixed inset-x-4 top-4 z-30 flex select-none items-center justify-between border border-ink/12 bg-obsidian/74 px-3.5 py-2.5 backdrop-blur-md sm:inset-x-auto sm:left-8 sm:top-8 sm:flex-col sm:items-start sm:gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
       >
-        {NAV_ITEMS.map((item) => {
-          const isActive = view === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleSetView(item.id)}
-              className={`cursor-pointer border-l-2 py-0.5 pl-3 text-left text-[14px] transition-all duration-300 ${
-                isActive
-                  ? "border-accent font-semibold text-ink"
-                  : "border-transparent font-normal text-ink/55 hover:text-ink"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+        <div className="flex items-center gap-3.5 sm:flex-col sm:items-start sm:gap-2.5">
+          {NAV_ITEMS.map((item) => {
+            const isActive = view === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSetView(item.id)}
+                className={`cursor-pointer text-left text-[13px] transition-all duration-300 sm:border-l-2 sm:py-0.5 sm:pl-3 sm:text-[14px] ${
+                  isActive
+                    ? "font-semibold text-ink sm:border-accent"
+                    : "font-normal text-ink/55 hover:text-ink sm:border-transparent"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
 
         <a
           href={SITE_CONFIG.archiveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 inline-flex items-center gap-1 border-t border-ink/14 pl-3 pt-2.5 font-mono text-[11px] text-ink-muted transition-colors hover:text-ink"
+          className="inline-flex items-center gap-1 font-mono text-[10.5px] text-ink-muted transition-colors hover:text-ink sm:mt-1 sm:border-t sm:border-ink/14 sm:pl-3 sm:pt-2.5 sm:text-[11px]"
         >
           <span>Archive</span>
           <ArrowUpRight className="h-3 w-3 stroke-[1.7]" aria-hidden="true" />
         </a>
       </nav>
 
-      {/* 2. TOP-RIGHT: Minimal Status Metadata */}
-      <div className="fixed right-5 top-5 z-30 text-right font-mono text-[11.5px] leading-[1.6] sm:right-8 sm:top-8">
+      {/* 2. TOP-RIGHT: Minimal Status Metadata (Desktop) */}
+      <div className="fixed right-8 top-8 z-30 hidden select-none text-right font-mono text-[11.5px] leading-[1.6] sm:block">
         {view === "home" ? (
           <>
             <p className="text-ink">Web · UI · AI</p>
@@ -170,7 +253,7 @@ export function SpatialPortfolio() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: prefersReduced ? 0 : -6 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-28 left-5 z-20 sm:bottom-9 sm:left-1/2 sm:-translate-x-1/2"
+            className="fixed bottom-28 left-5 z-20 select-none sm:bottom-9 sm:left-1/2 sm:-translate-x-1/2"
           >
             <button
               type="button"
@@ -193,7 +276,7 @@ export function SpatialPortfolio() {
           >
             <WorksPanel
               projects={PROJECTS}
-              onSelectProject={(project) => setSelectedProject(project)}
+              onSelectProject={handleSelectProject}
             />
           </motion.div>
         ) : null}
@@ -206,7 +289,7 @@ export function SpatialPortfolio() {
             exit={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            <AboutPanel />
+            <AboutPanel onOpenContact={() => handleSetView("contact")} />
           </motion.div>
         ) : null}
 
@@ -223,8 +306,12 @@ export function SpatialPortfolio() {
         ) : null}
       </AnimatePresence>
 
-      {/* 3. BOTTOM-LEFT: Brand Signature */}
-      <div className="pointer-events-none fixed bottom-5 left-5 z-20 max-w-[320px] sm:bottom-8 sm:left-8 sm:max-w-[440px]">
+      {/* 3. BOTTOM-LEFT: Brand Signature (Hidden on mobile when panels are open to prevent overlap) */}
+      <div
+        className={`pointer-events-none fixed bottom-5 left-5 z-20 max-w-[320px] select-none transition-opacity duration-200 sm:bottom-8 sm:left-8 sm:max-w-[440px] ${
+          view === "home" ? "opacity-100" : "opacity-0 sm:opacity-100"
+        }`}
+      >
         <h1 className="text-[32px] font-extrabold leading-none tracking-[-0.04em] text-ink sm:text-[52px] lg:text-[64px]">
           DEFAULT_PLUS
         </h1>
@@ -234,7 +321,11 @@ export function SpatialPortfolio() {
       </div>
 
       {/* 4. BOTTOM-RIGHT: Default_Plus Minimal Script Signature + Quiet 3D Pause Control */}
-      <div className="fixed bottom-5 right-5 z-20 flex flex-col items-end gap-2 sm:bottom-8 sm:right-8">
+      <div
+        className={`fixed bottom-5 right-5 z-20 flex select-none flex-col items-end gap-2 transition-opacity duration-200 sm:bottom-8 sm:right-8 ${
+          view === "home" ? "opacity-100" : "pointer-events-none opacity-0 sm:pointer-events-auto sm:opacity-100"
+        }`}
+      >
         <DefaultPlusSignature className="hidden text-ink/85 sm:block" />
         <button
           type="button"
@@ -249,7 +340,7 @@ export function SpatialPortfolio() {
       <ProjectModal
         project={selectedProject}
         totalCount={PROJECTS.length}
-        onClose={() => setSelectedProject(null)}
+        onClose={handleCloseModal}
         onNavigate={handleNavigateModal}
       />
     </div>

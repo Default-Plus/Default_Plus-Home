@@ -29,8 +29,8 @@ export function ContactPanel() {
   };
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-end px-4 pb-24 pt-24 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
-      <div className="pointer-events-auto w-full max-w-[680px] border border-ink/14 bg-obsidian/78 p-6 backdrop-blur-md sm:p-10">
+    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-end px-4 pb-6 pt-20 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
+      <div className="pointer-events-auto obsidian-scroll select-text max-h-[calc(100dvh-108px)] w-full max-w-[680px] overflow-y-auto border border-ink/14 bg-obsidian/80 p-6 backdrop-blur-md sm:p-10">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-12 sm:items-end sm:gap-10">
           {/* Left: CONTACT + ALWAYS ANYWHERE */}
           <div className="sm:col-span-5">
