@@ -269,10 +269,11 @@ export function SpatialPortfolio() {
         {view === "works" ? (
           <motion.div
             key="works-panel"
-            initial={{ opacity: 0, y: prefersReduced ? 0 : 10 }}
+            initial={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: prefersReduced ? 0 : 6 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed inset-0 z-20"
           >
             <WorksPanel
               projects={PROJECTS}
@@ -284,10 +285,11 @@ export function SpatialPortfolio() {
         {view === "about" ? (
           <motion.div
             key="about-panel"
-            initial={{ opacity: 0, y: prefersReduced ? 0 : 10 }}
+            initial={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: prefersReduced ? 0 : 6 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed inset-0 z-20"
           >
             <AboutPanel onOpenContact={() => handleSetView("contact")} />
           </motion.div>
@@ -296,10 +298,11 @@ export function SpatialPortfolio() {
         {view === "contact" ? (
           <motion.div
             key="contact-panel"
-            initial={{ opacity: 0, y: prefersReduced ? 0 : 10 }}
+            initial={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: prefersReduced ? 0 : 6 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed inset-0 z-20"
           >
             <ContactPanel />
           </motion.div>
