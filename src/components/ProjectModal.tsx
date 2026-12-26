@@ -24,19 +24,13 @@ export function ProjectModal({
 
   useEffect(() => {
     if (!project) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowLeft") onNavigate("prev");
       if (event.key === "ArrowRight") onNavigate("next");
     };
     window.addEventListener("keydown", handleKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKey);
-    };
+    return () => window.removeEventListener("keydown", handleKey);
   }, [project, onClose, onNavigate]);
 
   useEffect(() => {
@@ -185,9 +179,13 @@ export function ProjectModal({
                   {project.screens.map((scr) => (
                     <figure key={scr.figure}>
                       <EditorialPlate
+                        theme={project.plateTheme}
                         aspect={scr.aspect}
+                        plateCode={`${project.index}-${scr.variant}`}
                         label={`${project.title} — ${scr.title}`}
+                        shipTag={project.shipFormat.split("·")[0]?.trim()}
                         imageSrc={scr.imageSrc}
+                        variant={scr.variant}
                       />
                       <figcaption className="mt-2.5 flex flex-col gap-1 border-t border-ink/10 pt-2.5 sm:flex-row sm:items-baseline sm:gap-3">
                         <span className="shrink-0 font-mono text-[10.5px] text-accent">

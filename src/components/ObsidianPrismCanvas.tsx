@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 
 interface ObsidianPrismCanvasProps {
-  modalOpen: boolean;
+  dimmed: boolean;
+  shiftedLeft: boolean;
   paused: boolean;
+  interactive?: boolean;
 }
 
 const VERTEX_SHADER = `
@@ -22,7 +24,7 @@ const FRAGMENT_SHADER = `
   uniform vec2 u_mouse;
   uniform vec2 u_drag;
   uniform float u_dim;
-  uniform float u_scroll;
+  uniform float u_shift;
 
   mat2 rot(float a) {
     float s = sin(a), c = cos(a);
@@ -41,12 +43,11 @@ const FRAGMENT_SHADER = `
 
   // Sculptural twisted dark obsidian glass monolith + suspended inner prism core
   vec2 mapScene(vec3 p) {
-    // Gently recede slightly into depth as user scrolls into content sections
-    vec3 q = p - vec3(0.0, -u_scroll * 0.12, -u_scroll * 0.35);
+    vec3 q = p - vec3(0.08 - u_shift * 0.52, 0.02, 0.0);
 
-    // Weighted orbital rotation responding smoothly to time, scroll, cursor & drag
-    q.xz *= rot(u_time * 0.24 + u_scroll * 0.85 + u_mouse.x * 0.65 + u_drag.x);
-    q.yz *= rot(0.30 + u_time * 0.12 + u_scroll * 0.22 - u_mouse.y * 0.44 + u_drag.y);
+    // Weighted orbital rotation responding smoothly to time, cursor & drag
+    q.xz *= rot(u_time * 0.24 + u_mouse.x * 0.72 + u_drag.x);
+    q.yz *= rot(0.30 + u_time * 0.12 - u_mouse.y * 0.48 + u_drag.y);
 
     // Outer architectural twisted monolith frame
     vec3 qt = q;
@@ -58,7 +59,7 @@ const FRAGMENT_SHADER = `
 
     // Suspended counter-rotating obsidian core inside the monolith
     vec3 qc = q;
-    qc.xz *= rot(-u_time * 0.42 - u_scroll * 0.65);
+    qc.xz *= rot(-u_time * 0.42);
     qc.xy *= rot(u_time * 0.28);
     float core = mix(
       sdRoundBox(qc, vec3(0.22, 0.48, 0.22), 0.055),
@@ -86,15 +87,19 @@ const FRAGMENT_SHADER = `
     float y = rd.y * 0.5 + 0.5;
     vec3 base = mix(vec3(0.025, 0.030, 0.038), vec3(0.095, 0.110, 0.135), y);
 
+    // Primary crisp ice-silver softbox
     float key = smoothstep(0.60, 0.96, dot(rd, normalize(vec3(0.64, 0.58, 0.50))));
     base += vec3(0.84, 0.90, 0.99) * key * 1.55;
 
+    // Secondary understated warm champagne rim strip
     float rim = smoothstep(0.74, 0.98, dot(rd, normalize(vec3(-0.78, 0.30, -0.46))));
     base += vec3(0.92, 0.82, 0.68) * rim * 1.15;
 
+    // Subtle top architectural studio light bar
     float overhead = smoothstep(0.82, 0.99, dot(rd, normalize(vec3(0.05, 0.95, 0.22))));
     base += vec3(0.75, 0.80, 0.90) * overhead * 0.95;
 
+    // Horizon sheen band
     float horizon = exp(-abs(rd.y - 0.04) * 16.0);
     base += vec3(0.18, 0.21, 0.26) * horizon;
     return base;
@@ -103,7 +108,8 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
 
-    vec2 lightCenter = vec2(0.04, 0.02) + u_mouse * 0.07;
+    // Deep obsidian studio backdrop with delicate radial studio aura
+    vec2 lightCenter = vec2(0.06 - u_shift * 0.24, 0.02) + u_mouse * 0.08;
     vec3 bg = vec3(0.031, 0.035, 0.047)
       + vec3(0.038, 0.048, 0.068) * exp(-length(uv - lightCenter) * 1.85)
       + vec3(0.018, 0.016, 0.014) * exp(-length(uv + vec2(0.35, -0.25)) * 2.2);
@@ -120,7 +126,7 @@ const FRAGMENT_SHADER = `
         matId = res.y;
         break;
       }
-      if (t > 7.8) break;
+      if (t > 7.2) break;
       t += res.x;
     }
 
@@ -134,12 +140,14 @@ const FRAGMENT_SHADER = `
       float ndv = max(dot(n, v), 0.0);
       float fresnel = pow(1.0 - ndv, 3.3);
 
+      // Subtle chromatic glass dispersion across RGB reflection vectors
       float disp = matId > 1.5 ? 0.028 : 0.018;
       vec3 envR = studioEnv(normalize(r + vec3(disp, 0.005, 0.0)));
       vec3 envG = studioEnv(r);
       vec3 envB = studioEnv(normalize(r - vec3(disp, 0.005, 0.0)));
       vec3 glassRefl = vec3(envR.r, envG.g, envB.b);
 
+      // Subtle internal refraction glow
       vec3 refr = refract(rd, n, 0.82);
       vec3 refrCol = studioEnv(refr) * 0.42;
 
@@ -149,36 +157,41 @@ const FRAGMENT_SHADER = `
 
       col = mix(coreTint + refrCol, glassRefl, 0.36 + 0.64 * fresnel);
 
+      // Crisp specular highlight on chamfered prism bevels
       vec3 halfVec = normalize(normalize(vec3(0.6, 0.65, 0.5)) + v);
       float spec = pow(max(dot(n, halfVec), 0.0), 48.0);
       col += (matId > 1.5 ? vec3(0.92, 0.84, 0.72) : vec3(0.84, 0.90, 0.98)) * spec * 0.75;
 
+      // Grazing rim luminosity
       col += (matId > 1.5 ? vec3(0.88, 0.78, 0.62) : vec3(0.76, 0.84, 0.96)) * pow(fresnel, 2.2) * 0.42;
     }
 
+    // Filmic ACES-like compression
     col = col / (col + vec3(0.84));
     col = pow(col, vec3(0.92));
 
-    // Smooth atmospheric dim as content scrolls into foreground
-    col = mix(col, bg * 0.86, u_dim * 0.76);
+    // Smooth dim when right-side panels are open
+    col *= (1.0 - u_dim * 0.40);
 
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
 export function ObsidianPrismCanvas({
-  modalOpen,
+  dimmed,
+  shiftedLeft,
   paused,
+  interactive = true,
 }: ObsidianPrismCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stateRef = useRef({ modalOpen, paused });
+  const stateRef = useRef({ dimmed, shiftedLeft, paused, interactive });
 
   useEffect(() => {
-    stateRef.current = { modalOpen, paused };
-    if (modalOpen && canvasRef.current) {
+    stateRef.current = { dimmed, shiftedLeft, paused, interactive };
+    if (!interactive && canvasRef.current) {
       canvasRef.current.style.cursor = "default";
     }
-  }, [modalOpen, paused]);
+  }, [dimmed, shiftedLeft, paused, interactive]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -231,7 +244,7 @@ export function ObsidianPrismCanvas({
     const uMouse = gl.getUniformLocation(program, "u_mouse");
     const uDrag = gl.getUniformLocation(program, "u_drag");
     const uDim = gl.getUniformLocation(program, "u_dim");
-    const uScroll = gl.getUniformLocation(program, "u_scroll");
+    const uShift = gl.getUniformLocation(program, "u_shift");
 
     let targetX = 0;
     let targetY = 0;
@@ -248,44 +261,44 @@ export function ObsidianPrismCanvas({
     let lastClientX = 0;
     let lastClientY = 0;
     let curDim = 0;
-    let curScroll = 0;
+    let curShift = 0;
     let elapsed = 0;
     let lastNow = performance.now();
     let rafId = 0;
 
     const clampPitch = (val: number) => Math.max(-1.25, Math.min(1.25, val));
-    const isHeroInteractive = () =>
-      !stateRef.current.modalOpen && window.scrollY < window.innerHeight * 0.45;
 
-    const isNearSculpture = (clientX: number, clientY: number) => {
+    const updateCursor = (clientX: number, clientY: number) => {
+      if (!stateRef.current.interactive) {
+        canvas.style.cursor = "default";
+        return;
+      }
+      if (isDragging) {
+        canvas.style.cursor = "grabbing";
+        return;
+      }
       const w = window.innerWidth || 1;
       const h = window.innerHeight || 1;
       const dx = (clientX - w * 0.5) / Math.min(w, h);
       const dy = (clientY - h * 0.5) / Math.min(w, h);
-      return Math.hypot(dx, dy) < 0.36;
+      const nearSculpture = Math.hypot(dx, dy) < 0.36;
+      canvas.style.cursor = nearSculpture ? "grab" : "default";
     };
 
     const handlePointerDown = (event: PointerEvent) => {
-      // Allow mouse drag on Hero sculpture while preserving native touch vertical scroll
-      if (
-        event.pointerType === "touch" ||
-        event.button !== 0 ||
-        !isHeroInteractive() ||
-        !isNearSculpture(event.clientX, event.clientY)
-      ) {
-        return;
-      }
-      const target = event.target as HTMLElement | null;
-      if (target && target.closest("a, button, input, textarea, [role='dialog']")) {
-        return;
-      }
+      if (!stateRef.current.interactive || event.button !== 0) return;
       isDragging = true;
       activePointerId = event.pointerId;
       lastClientX = event.clientX;
       lastClientY = event.clientY;
       velYaw = 0;
       velPitch = 0;
-      document.body.style.cursor = "grabbing";
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
+      canvas.style.cursor = "grabbing";
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -295,6 +308,12 @@ export function ObsidianPrismCanvas({
       targetY = -((event.clientY / h) * 2 - 1);
 
       if (isDragging && event.pointerId === activePointerId) {
+        if (!stateRef.current.interactive) {
+          isDragging = false;
+          activePointerId = null;
+          canvas.style.cursor = "default";
+          return;
+        }
         const dx = event.clientX - lastClientX;
         const dy = event.clientY - lastClientY;
         lastClientX = event.clientX;
@@ -308,34 +327,34 @@ export function ObsidianPrismCanvas({
         targetPitch = clampPitch(targetPitch + stepPitch);
         velYaw = velYaw * 0.45 + stepYaw * 0.55;
         velPitch = velPitch * 0.45 + stepPitch * 0.55;
-      } else if (event.pointerType !== "touch") {
-        const overSculpture =
-          isHeroInteractive() && isNearSculpture(event.clientX, event.clientY);
-        const target = event.target as HTMLElement | null;
-        const overInteractiveEl = Boolean(
-          target?.closest("a, button, input, textarea, [role='dialog']")
-        );
-        document.body.style.cursor =
-          overSculpture && !overInteractiveEl ? "grab" : "";
+      } else {
+        updateCursor(event.clientX, event.clientY);
       }
     };
 
     const endDrag = (event: PointerEvent) => {
       if (!isDragging || event.pointerId !== activePointerId) return;
       isDragging = false;
+      try {
+        if (canvas.hasPointerCapture(event.pointerId)) {
+          canvas.releasePointerCapture(event.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
       activePointerId = null;
-      document.body.style.cursor = "";
+      updateCursor(event.clientX, event.clientY);
     };
 
     const handlePointerLeave = () => {
       targetX = 0;
       targetY = 0;
       if (!isDragging) {
-        document.body.style.cursor = "";
+        canvas.style.cursor = "default";
       }
     };
 
-    window.addEventListener("pointerdown", handlePointerDown);
+    canvas.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("pointermove", handlePointerMove, {
       passive: true,
     });
@@ -351,11 +370,7 @@ export function ObsidianPrismCanvas({
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       const width = Math.floor(canvas.clientWidth * dpr);
       const height = Math.floor(canvas.clientHeight * dpr);
-      if (
-        width > 0 &&
-        height > 0 &&
-        (canvas.width !== width || canvas.height !== height)
-      ) {
+      if (width > 0 && height > 0 && (canvas.width !== width || canvas.height !== height)) {
         canvas.width = width;
         canvas.height = height;
         gl.viewport(0, 0, width, height);
@@ -376,10 +391,9 @@ export function ObsidianPrismCanvas({
         if (Math.abs(velYaw) < 0.0001) velYaw = 0;
         if (Math.abs(velPitch) < 0.0001) velPitch = 0;
 
+        // Gently settle extreme pitch tilt back toward balanced horizon when idle
         if (Math.abs(velPitch) < 0.001 && Math.abs(targetPitch) > 0.72) {
-          targetPitch +=
-            (Math.sign(targetPitch) * 0.72 - targetPitch) *
-            Math.min(1, dt * 1.4);
+          targetPitch += (Math.sign(targetPitch) * 0.72 - targetPitch) * Math.min(1, dt * 1.4);
         }
       }
 
@@ -391,21 +405,17 @@ export function ObsidianPrismCanvas({
       mx += (targetX - mx) * mouseEase;
       my += (targetY - my) * mouseEase;
 
-      const vh = Math.max(window.innerHeight, 1);
-      const scrollRatio = window.scrollY / vh;
-      const clampedDim = stateRef.current.modalOpen
-        ? 1.0
-        : Math.min(1.0, Math.max(0.0, scrollRatio / 0.78));
-
-      curDim += (clampedDim - curDim) * 0.08;
-      curScroll += (Math.min(scrollRatio, 4.0) - curScroll) * 0.08;
+      const goalDim = stateRef.current.dimmed ? 1.0 : 0.0;
+      const goalShift = stateRef.current.shiftedLeft ? 1.0 : 0.0;
+      curDim += (goalDim - curDim) * 0.07;
+      curShift += (goalShift - curShift) * 0.06;
 
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, elapsed);
       gl.uniform2f(uMouse, mx, my);
       gl.uniform2f(uDrag, dragYaw, dragPitch);
       gl.uniform1f(uDim, curDim);
-      gl.uniform1f(uScroll, curScroll);
+      gl.uniform1f(uShift, curShift);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
 
@@ -413,8 +423,7 @@ export function ObsidianPrismCanvas({
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      document.body.style.cursor = "";
-      window.removeEventListener("pointerdown", handlePointerDown);
+      canvas.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", endDrag);
       window.removeEventListener("pointercancel", endDrag);
@@ -430,7 +439,9 @@ export function ObsidianPrismCanvas({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full bg-obsidian"
+      className={`fixed inset-0 z-0 h-full w-full bg-obsidian ${
+        interactive ? "touch-none" : ""
+      }`}
     />
   );
 }

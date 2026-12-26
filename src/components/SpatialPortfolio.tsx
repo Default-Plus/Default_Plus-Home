@@ -1,32 +1,52 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PROJECTS, type ProjectItem } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
 import { AboutPanel } from "./AboutPanel";
 import { ContactPanel } from "./ContactPanel";
-import { DefaultPlusSignature } from "./DefaultPlusSignature";
 import { ObsidianPrismCanvas } from "./ObsidianPrismCanvas";
 import { ProjectModal } from "./ProjectModal";
 import { WorksPanel } from "./WorksPanel";
+import { DefaultPlusSignature } from "./DefaultPlusSignature";
 
-type ActiveSection = "top" | "works" | "about" | "contact";
+type SpatialView = "home" | "works" | "about" | "contact";
 
-const NAV_LINKS: { id: Exclude<ActiveSection, "top">; label: string }[] = [
+const NAV_ITEMS: { id: SpatialView; label: string }[] = [
+  { id: "home", label: "Home" },
   { id: "works", label: "Works" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];
 
+function parseHashToView(hash: string): SpatialView {
+  const clean = hash.replace("#", "").toLowerCase();
+  if (clean === "works" || clean === "projects") return "works";
+  if (clean === "about") return "about";
+  if (clean === "contact") return "contact";
+  return "home";
+}
+
 export function SpatialPortfolio() {
+  const [view, setView] = useState<SpatialView>("home");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
   const [paused3D, setPaused3D] = useState(false);
   const [seoulTime, setSeoulTime] = useState("");
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<ActiveSection>("top");
+  const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    setView(parseHashToView(window.location.hash));
+    const onHashChange = () => {
+      setView(parseHashToView(window.location.hash));
+      setSelectedProject(null);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   useEffect(() => {
     const formatTime = () => {
@@ -46,30 +66,12 @@ export function SpatialPortfolio() {
     return () => window.clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 64);
-
-      const worksEl = document.getElementById("works");
-      const aboutEl = document.getElementById("about");
-      const contactEl = document.getElementById("contact");
-      const probe = y + window.innerHeight * 0.35;
-
-      if (contactEl && probe >= contactEl.offsetTop) {
-        setActiveSection("contact");
-      } else if (aboutEl && probe >= aboutEl.offsetTop) {
-        setActiveSection("about");
-      } else if (worksEl && probe >= worksEl.offsetTop) {
-        setActiveSection("works");
-      } else {
-        setActiveSection("top");
-      }
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+  const handleSetView = useCallback((nextView: SpatialView) => {
+    setView(nextView);
+    setSelectedProject(null);
+    if (window.location.hash !== `#${nextView}`) {
+      window.history.replaceState(null, "", `#${nextView}`);
+    }
   }, []);
 
   const handleNavigateModal = useCallback((direction: "prev" | "next") => {
@@ -86,133 +88,164 @@ export function SpatialPortfolio() {
   }, []);
 
   return (
-    <div className="relative min-h-dvh w-full bg-obsidian text-ink">
-      {/* Persistent Full-Viewport 3D Obsidian Glass Prism (Scroll-Linked + Hero Drag) */}
+    <div className="relative h-dvh w-screen overflow-hidden bg-obsidian text-ink select-none">
+      {/* Persistent Full-Viewport 3D Obsidian Glass Prism */}
       <ObsidianPrismCanvas
-        modalOpen={selectedProject !== null}
+        dimmed={view !== "home" || selectedProject !== null}
+        shiftedLeft={view !== "home"}
         paused={paused3D}
+        interactive={view === "home" && selectedProject === null}
       />
 
-      {/* Corner Radial Contrast Vignettes for Hero */}
+      {/* Corner Radial Contrast Vignettes */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-10"
         style={{
           background:
-            "radial-gradient(circle at 10% 14%, rgba(8,9,12,0.72) 0%, transparent 32%), radial-gradient(circle at 90% 12%, rgba(8,9,12,0.75) 0%, transparent 34%), radial-gradient(circle at 12% 90%, rgba(8,9,12,0.82) 0%, transparent 40%), radial-gradient(circle at 90% 90%, rgba(8,9,12,0.68) 0%, transparent 30%)",
+            "radial-gradient(circle at 10% 14%, rgba(8,9,12,0.82) 0%, transparent 32%), radial-gradient(circle at 90% 12%, rgba(8,9,12,0.85) 0%, transparent 34%), radial-gradient(circle at 12% 90%, rgba(8,9,12,0.88) 0%, transparent 40%), radial-gradient(circle at 90% 90%, rgba(8,9,12,0.75) 0%, transparent 30%)",
         }}
       />
 
-      {/* Sticky Minimal Top Navigation Bar */}
-      <header
-        className={`fixed inset-x-0 top-0 z-30 transition-all duration-300 ${
-          scrolled
-            ? "border-b border-ink/10 bg-obsidian/78 backdrop-blur-xl"
-            : "border-b border-transparent bg-transparent"
-        }`}
+      {/* 1. TOP-LEFT: Vertical Spatial Navigation */}
+      <nav
+        aria-label="탐색"
+        className="fixed left-5 top-5 z-30 flex flex-col gap-2.5 sm:left-8 sm:top-8"
       >
-        <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between px-5 sm:h-[72px] sm:px-8 lg:px-12">
-          <a
-            href="#top"
-            className="font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:text-accent"
-          >
-            Default_Plus
-          </a>
-
-          <nav aria-label="탐색" className="flex items-center gap-5 sm:gap-7">
-            {NAV_LINKS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className={`text-[13px] transition-colors ${
-                    isActive
-                      ? "font-semibold text-ink"
-                      : "font-normal text-ink/60 hover:text-ink"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-
-            <a
-              href={SITE_CONFIG.archiveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border-l border-ink/14 pl-4 font-mono text-[11px] text-ink-muted transition-colors hover:text-ink sm:pl-5"
+        {NAV_ITEMS.map((item) => {
+          const isActive = view === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleSetView(item.id)}
+              className={`cursor-pointer border-l-2 py-0.5 pl-3 text-left text-[14px] transition-all duration-300 ${
+                isActive
+                  ? "border-accent font-semibold text-ink"
+                  : "border-transparent font-normal text-ink/55 hover:text-ink"
+              }`}
             >
-              <span>Archive</span>
-              <ArrowUpRight className="h-3 w-3 stroke-[1.7]" aria-hidden="true" />
-            </a>
-          </nav>
+              {item.label}
+            </button>
+          );
+        })}
 
-          {/* Right Live Clock (Desktop) */}
-          <div className="hidden text-right font-mono text-[11px] leading-[1.45] lg:block">
+        <a
+          href={SITE_CONFIG.archiveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex items-center gap-1 border-t border-ink/14 pl-3 pt-2.5 font-mono text-[11px] text-ink-muted transition-colors hover:text-ink"
+        >
+          <span>Archive</span>
+          <ArrowUpRight className="h-3 w-3 stroke-[1.7]" aria-hidden="true" />
+        </a>
+      </nav>
+
+      {/* 2. TOP-RIGHT: Minimal Status Metadata */}
+      <div className="fixed right-5 top-5 z-30 text-right font-mono text-[11.5px] leading-[1.6] sm:right-8 sm:top-8">
+        {view === "home" ? (
+          <>
             <p className="text-ink">Web · UI · AI</p>
             <p className="tabular-nums text-ink-secondary">
               {seoulTime ? `Seoul ${seoulTime} KST` : "Seoul"}
             </p>
-          </div>
-        </div>
-      </header>
+          </>
+        ) : (
+          <p className="uppercase tracking-[0.18em] text-ink-muted">
+            {view === "works"
+              ? `Works · ${String(PROJECTS.length).padStart(2, "0")}`
+              : view === "about"
+                ? "About"
+                : "Contact"}
+          </p>
+        )}
+      </div>
 
-      {/* Main Continuous Scroll Content */}
-      <main id="top" className="relative z-20">
-        {/* SECTION 1: HERO (100dvh Spatial Poster Framing over Live 3D Monolith) */}
-        <section
-          aria-label="소개"
-          className="relative mx-auto flex min-h-dvh w-full max-w-[1280px] flex-col justify-end px-5 pb-8 pt-24 sm:px-8 sm:pb-10 lg:px-12"
-        >
-          <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
-            {/* Bottom-Left: Brand Signature */}
-            <div className="max-w-[340px] sm:max-w-[460px]">
-              <h1 className="text-[36px] font-extrabold leading-none tracking-[-0.04em] text-ink sm:text-[56px] lg:text-[68px]">
-                DEFAULT_PLUS
-              </h1>
-              <p className="mt-3 text-[13.5px] leading-[1.6] text-ink-secondary sm:text-[15px]">
-                {SITE_CONFIG.tagline}
-              </p>
-            </div>
-
-            {/* Bottom-Center: Natural Scroll Cue */}
-            <a
-              href="#works"
-              className="group inline-flex items-center gap-2 self-start font-mono text-[11px] uppercase tracking-[0.18em] text-ink-secondary transition-colors hover:text-ink sm:self-end sm:pb-1"
+      {/* CENTER / RIGHT DYNAMIC PANELS */}
+      <AnimatePresence mode="wait">
+        {view === "home" ? (
+          <motion.div
+            key="home-cta"
+            initial={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: prefersReduced ? 0 : -6 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed bottom-28 left-5 z-20 sm:bottom-9 sm:left-1/2 sm:-translate-x-1/2"
+          >
+            <button
+              type="button"
+              onClick={() => handleSetView("works")}
+              className="group inline-flex cursor-pointer items-center gap-2.5 border border-ink/18 bg-obsidian/70 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink backdrop-blur-md transition-all hover:border-accent hover:text-accent"
             >
-              <span>Scroll · Works ({String(PROJECTS.length).padStart(2, "0")})</span>
-              <ArrowDown className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-            </a>
+              <span>Works ({String(PROJECTS.length).padStart(2, "0")})</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </motion.div>
+        ) : null}
 
-            {/* Bottom-Right: Default_Plus Script Signature + Quiet 3D Pause Control */}
-            <div className="hidden flex-col items-end gap-2 sm:flex">
-              <DefaultPlusSignature className="text-ink/85" />
-              <button
-                type="button"
-                onClick={() => setPaused3D((prev) => !prev)}
-                className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:text-ink"
-              >
-                {paused3D ? "[Resume]" : "[Pause]"}
-              </button>
-            </div>
-          </div>
-        </section>
+        {view === "works" ? (
+          <motion.div
+            key="works-panel"
+            initial={{ opacity: 0, y: prefersReduced ? 0 : 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <WorksPanel
+              projects={PROJECTS}
+              onSelectProject={(project) => setSelectedProject(project)}
+            />
+          </motion.div>
+        ) : null}
 
-        {/* SECTION 2: SELECTED WORKS (7-Project Editorial Scroll Gallery) */}
-        <WorksPanel
-          projects={PROJECTS}
-          onSelectProject={(project) => setSelectedProject(project)}
-        />
+        {view === "about" ? (
+          <motion.div
+            key="about-panel"
+            initial={{ opacity: 0, y: prefersReduced ? 0 : 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <AboutPanel />
+          </motion.div>
+        ) : null}
 
-        {/* SECTION 3: ABOUT / WHAT I DO */}
-        <AboutPanel />
+        {view === "contact" ? (
+          <motion.div
+            key="contact-panel"
+            initial={{ opacity: 0, y: prefersReduced ? 0 : 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: prefersReduced ? 0 : 8 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <ContactPanel />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
-        {/* SECTION 4: CONTACT & FOOTER */}
-        <ContactPanel />
-      </main>
+      {/* 3. BOTTOM-LEFT: Brand Signature */}
+      <div className="pointer-events-none fixed bottom-5 left-5 z-20 max-w-[320px] sm:bottom-8 sm:left-8 sm:max-w-[440px]">
+        <h1 className="text-[32px] font-extrabold leading-none tracking-[-0.04em] text-ink sm:text-[52px] lg:text-[64px]">
+          DEFAULT_PLUS
+        </h1>
+        <p className="mt-2.5 text-[12.5px] leading-[1.6] text-ink-secondary sm:text-[14px]">
+          {SITE_CONFIG.tagline}
+        </p>
+      </div>
 
-      {/* Continuous-Scroll Case Study Modal */}
+      {/* 4. BOTTOM-RIGHT: Default_Plus Minimal Script Signature + Quiet 3D Pause Control */}
+      <div className="fixed bottom-5 right-5 z-20 flex flex-col items-end gap-2 sm:bottom-8 sm:right-8">
+        <DefaultPlusSignature className="hidden text-ink/85 sm:block" />
+        <button
+          type="button"
+          onClick={() => setPaused3D((prev) => !prev)}
+          className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:text-ink"
+        >
+          {paused3D ? "[Resume]" : "[Pause]"}
+        </button>
+      </div>
+
+      {/* Case Study Modal */}
       <ProjectModal
         project={selectedProject}
         totalCount={PROJECTS.length}
