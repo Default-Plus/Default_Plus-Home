@@ -49,7 +49,6 @@ export function SpatialPortfolio() {
   );
   const [paused3D, setPaused3D] = useState(false);
   const [seoulTime, setSeoulTime] = useState("");
-  const touchStartYRef = useRef<number | null>(null);
   const lastTransitionAtRef = useRef(0);
   const lastInnerScrollAtRef = useRef(0);
   const prefersReduced = useReducedMotion();
@@ -133,9 +132,9 @@ export function SpatialPortfolio() {
     [syncHash]
   );
 
-  // Bidirectional natural wheel / swipe navigation:
-  // - Home: wheel down / swipe up -> Works
-  // - Works / About / Contact (at top of inner scroll): wheel up / swipe down -> Home
+  // Desktop mouse wheel navigation (disabled for mobile touch so 3D prism drag never conflicts):
+  // - Home: wheel down -> Works
+  // - Works / About / Contact (at top of inner scroll): wheel up -> Home
   useEffect(() => {
     if (selectedProject !== null) return;
 
@@ -174,45 +173,11 @@ export function SpatialPortfolio() {
       }
     };
 
-    const handleTouchStart = (event: TouchEvent) => {
-      if (event.touches.length === 1) {
-        touchStartYRef.current = event.touches[0].clientY;
-      }
-    };
-
-    const handleTouchEnd = (event: TouchEvent) => {
-      if (touchStartYRef.current === null || event.changedTouches.length !== 1) {
-        touchStartYRef.current = null;
-        return;
-      }
-      const dy = touchStartYRef.current - event.changedTouches[0].clientY;
-      touchStartYRef.current = null;
-
-      const now = Date.now();
-      if (now - lastTransitionAtRef.current < 450) return;
-
-      if (view === "home") {
-        if (dy > 52) {
-          handleSetView("works");
-        }
-      } else if (
-        dy < -60 &&
-        now - lastInnerScrollAtRef.current > 300 &&
-        isInnerScrollAtTop()
-      ) {
-        handleSetView("home");
-      }
-    };
-
     window.addEventListener("scroll", handleInnerScroll, true);
     window.addEventListener("wheel", handleWheel, { passive: true });
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchend", handleTouchEnd, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleInnerScroll, true);
       window.removeEventListener("wheel", handleWheel);
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchend", handleTouchEnd);
     };
   }, [view, selectedProject, handleSetView]);
 
