@@ -173,11 +173,19 @@ export function SpatialPortfolio() {
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && view !== "home") {
+        handleSetView("home");
+      }
+    };
+
     window.addEventListener("scroll", handleInnerScroll, true);
     window.addEventListener("wheel", handleWheel, { passive: true });
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("scroll", handleInnerScroll, true);
       window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [view, selectedProject, handleSetView]);
 

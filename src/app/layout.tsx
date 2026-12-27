@@ -19,9 +19,13 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://default-plus-home.vercel.app"),
+  alternates: {
+    canonical: "/",
+  },
   title: "Default_Plus",
   description: "쓰고, 디자인하고, 구현합니다. 웹과 AI 도구 포트폴리오.",
   openGraph: {
+    url: "https://default-plus-home.vercel.app",
     title: "Default_Plus",
     description: "쓰고, 디자인하고, 구현합니다.",
     type: "website",
